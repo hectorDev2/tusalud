@@ -5,7 +5,6 @@ import Link from "next/link"
 import { TopAppBar } from "@/components/top-app-bar"
 import { useRedirectIfAuthenticated } from "@/lib/use-session"
 import { useToast } from "@/components/toast"
-import { GoogleAuthButton } from "@/components/google-auth-button"
 
 // Accesos de demostración: solo aparecen con el enlace /login#demo=CLAVE (el fragmento no viaja al servidor).
 const DEMO_PROFILES = [
@@ -60,10 +59,6 @@ export default function LoginPage() {
       toast(message, "error")
       setLoading(false)
     }
-  }
-
-  function handleGoogleAuthSuccess(role: "patient" | "doctor" | "admin") {
-    window.location.replace(`/${role}`)
   }
 
   return (
@@ -186,22 +181,7 @@ export default function LoginPage() {
             </form>
 
             {/* Divider */}
-            <div className="mt-8 flex items-center gap-4">
-              <div className="h-px flex-1 bg-outline-variant/50" />
-              <span className="text-xs font-medium text-on-surface-variant uppercase tracking-widest">
-                o continúa con
-              </span>
-              <div className="h-px flex-1 bg-outline-variant/50" />
-            </div>
-
-            {/* Social login */}
-            <GoogleAuthButton
-              onError={(message) => {
-                setError(message)
-                toast(message, "error")
-              }}
-              onSuccess={handleGoogleAuthSuccess}
-            />
+            {/* shortcut: acceso con Google oculto hasta que funcione; volver a poner <GoogleAuthButton/> */}
 
             {/* Sign up link */}
               <p className="mt-8 text-center text-sm text-on-surface-variant">
