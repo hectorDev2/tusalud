@@ -5,11 +5,14 @@ import { createRouteClientWithResponse, getServiceClient } from "@/lib/supabase"
 
 // Acceso de demostración: las credenciales viven solo en el servidor y se piden con una clave larga.
 function demoCredentials(role: unknown, code: unknown) {
-  const secret = process.env.DEMO_ACCESS_CODE ?? ""
-  if (secret.length < 24 || typeof code !== "string") return {}
   if (role !== "patient" && role !== "doctor" && role !== "admin") return {}
-  const hash = (value: string) => createHash("sha256").update(value).digest()
-  if (!timingSafeEqual(hash(code), hash(secret))) return {}
+  // NEXT_PUBLIC_DEMO_PUBLIC=true abre los botones a cualquiera (solo mientras dure la demostración)
+  if (process.env.NEXT_PUBLIC_DEMO_PUBLIC !== "true") {
+    const secret = process.env.DEMO_ACCESS_CODE ?? ""
+    if (secret.length < 24 || typeof code !== "string") return {}
+    const hash = (value: string) => createHash("sha256").update(value).digest()
+    if (!timingSafeEqual(hash(code), hash(secret))) return {}
+  }
   const prefix = `DEMO_${role.toUpperCase()}`
   return { email: process.env[`${prefix}_EMAIL`], password: process.env[`${prefix}_PASSWORD`] }
 }

@@ -6,7 +6,8 @@ import { TopAppBar } from "@/components/top-app-bar"
 import { useRedirectIfAuthenticated } from "@/lib/use-session"
 import { useToast } from "@/components/toast"
 
-// Accesos de demostración: solo aparecen con el enlace /login#demo=CLAVE (el fragmento no viaja al servidor).
+// Accesos de demostración: visibles con NEXT_PUBLIC_DEMO_PUBLIC=true, o con el enlace /login#demo=CLAVE.
+const DEMO_PUBLIC = process.env.NEXT_PUBLIC_DEMO_PUBLIC === "true"
 const DEMO_PROFILES = [
   { role: "patient", label: "Paciente", icon: "person", color: "bg-tertiary-fixed/30 text-tertiary hover:bg-tertiary-fixed/50" },
   { role: "doctor", label: "Médico", icon: "stethoscope", color: "bg-primary-fixed/30 text-primary hover:bg-primary-fixed/50" },
@@ -88,7 +89,7 @@ export default function LoginPage() {
             </div>
 
             {/* Demo profiles */}
-            {demoCode && <div className="mt-6">
+            {(DEMO_PUBLIC || demoCode) && <div className="mt-6">
               <p className="mb-2 text-center text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                 Acceso rápido — demo
               </p>
@@ -98,7 +99,7 @@ export default function LoginPage() {
                     key={p.label}
                     type="button"
                     disabled={loading}
-                    onClick={() => signIn({ demo: p.role, code: demoCode })}
+                    onClick={() => signIn({ demo: p.role, code: demoCode ?? "" })}
                     className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-semibold transition-colors ${p.color}`}
                   >
                     <span aria-hidden className="material-symbols-outlined text-xl">{p.icon}</span>
