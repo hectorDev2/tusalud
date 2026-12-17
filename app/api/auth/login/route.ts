@@ -3,7 +3,7 @@ import { ok, err, type AuthResponse } from "@/lib/api-types"
 import { createRouteClientWithResponse, getServiceClient } from "@/lib/supabase"
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { email, password } = body
 
   if (!email || !password) {
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     name: profile.name,
     role: profile.role,
     avatar: profile.avatar || "",
-    token: data.session.access_token,
+    token: "",
   }
 
   const response = NextResponse.json(ok<AuthResponse>({ user }))

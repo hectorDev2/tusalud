@@ -39,7 +39,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const { supabase, user } = auth.auth
 
   const { id } = await params
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { action, closure_summary, requires_formal_consultation } = body
 
   // Fetch current consultation to validate ownership and state
@@ -94,7 +94,9 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   // Generic status update (e.g., in_progress)
   const { status } = body
-  if (!status) return Response.json(err("Se requiere 'action' o 'status'"), { status: 400 })
+  if (status !== "in_progress" || current.status !== "assigned") {
+    return Response.json(err("Cambio de estado no permitido"), { status: 409 })
+  }
 
   const { data: updated, error } = await supabase
     .from("consultations")

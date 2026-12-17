@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/toast"
+import { useDialog } from "@/lib/use-dialog"
 
 const specialties = [
   { id: "general", label: "Médica General", icon: "stethoscope" },
@@ -53,6 +54,8 @@ export function NewConsultationModal({ open, onClose }: Props) {
   const [error, setError] = useState("")
   const [tokenBalance, setTokenBalance] = useState<number | null>(null)
 
+  const dialogRef = useDialog(open, onClose)
+
   useEffect(() => {
     if (!open) return
     fetch("/api/patient/tokens")
@@ -75,9 +78,9 @@ export function NewConsultationModal({ open, onClose }: Props) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason, severity, specialty }),
-    })
+    }).catch(() => null)
 
-    const json = await res.json()
+    const json = (await res?.json().catch(() => null)) ?? { ok: false }
 
     if (!json.ok) {
       setError(json.error || "Error al crear la consulta")
@@ -103,7 +106,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
     <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6">
       <div className="absolute inset-0 bg-[#0b1220]/75 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative isolate w-full md:max-w-lg bg-surface-container-lowest rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[90dvh] overflow-y-auto animate-slide-up border-2 border-outline/60">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Nueva consulta" className="relative isolate w-full md:max-w-lg bg-surface-container-lowest rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[90dvh] overflow-y-auto animate-slide-up border-2 border-outline/60">
         {/* Header */}
         <div className="sticky top-0 bg-surface-container-lowest z-10 px-6 pt-6 pb-4 border-b-2 border-outline-variant/60">
           <div className="flex items-center justify-between mb-4">
@@ -113,7 +116,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
               aria-label="Cerrar"
               className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
             >
-              <span className="material-symbols-outlined text-on-surface-variant">close</span>
+              <span aria-hidden className="material-symbols-outlined text-on-surface-variant">close</span>
             </button>
           </div>
 
@@ -135,7 +138,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
 
         <div className="px-6 py-6 space-y-6">
           {error && (
-            <div className="rounded-xl border border-error bg-error-container px-4 py-3 text-sm font-medium text-on-error-container">
+            <div role="alert" className="rounded-xl border border-error bg-error-container px-4 py-3 text-sm font-medium text-on-error-container">
               {error}
             </div>
           )}
@@ -152,11 +155,12 @@ export function NewConsultationModal({ open, onClose }: Props) {
                 </p>
               </div>
               <textarea
+                aria-label="Motivo de consulta"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Ej: Hace 3 días que tengo dolor de cabeza persistente y fiebre..."
                 rows={5}
-                className="w-full bg-surface-container-lowest border-2 border-outline rounded-2xl p-5 text-base text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-on-surface-variant/75 resize-none"
+                className="w-full bg-surface-container-lowest border-2 border-outline rounded-2xl p-5 text-base text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition placeholder:text-on-surface-variant/75 resize-none"
               />
               <p className="font-label text-xs text-on-surface-variant text-right">
                 {reason.length} caracteres (mín. 10)
@@ -169,7 +173,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
             <div className="space-y-4">
               <div>
                 <h3 className="font-headline text-lg font-semibold text-on-surface">
-                  ¿Qué especialidad necesitás?
+                  ¿Qué especialidad necesitas?
                 </h3>
                 <p className="font-body text-sm text-on-surface-variant mt-1">
                   Selecciona el tipo de médico que mejor se ajuste a tu consulta.
@@ -182,16 +186,17 @@ export function NewConsultationModal({ open, onClose }: Props) {
                     <button
                       key={s.id}
                       onClick={() => setSpecialty(s.id)}
-                      className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${
+                      aria-pressed={selected}
+                      className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition text-left ${
                         selected
                           ? "border-primary bg-primary text-on-primary"
                           : "border-outline bg-surface-container-lowest text-on-surface hover:bg-surface-container-low hover:border-primary"
                       }`}
                     >
-                      <span className="material-symbols-outlined text-2xl">{s.icon}</span>
+                      <span aria-hidden className="material-symbols-outlined text-2xl">{s.icon}</span>
                       <span className="font-headline font-semibold flex-1">{s.label}</span>
                       {selected && (
-                        <span className="material-symbols-outlined text-xl">check_circle</span>
+                        <span aria-hidden className="material-symbols-outlined text-xl">check_circle</span>
                       )}
                     </button>
                   )
@@ -216,12 +221,13 @@ export function NewConsultationModal({ open, onClose }: Props) {
                   <button
                     key={s.id}
                     onClick={() => setSeverity(s.id)}
-                    className={`w-full p-5 rounded-2xl border-2 transition-all text-left ${
+                    aria-pressed={severity === s.id}
+                    className={`w-full p-5 rounded-2xl border-2 transition text-left ${
                       severity === s.id ? s.activeColor : s.color
                     }`}
                   >
                     <p className="font-headline font-bold text-lg">{s.label}</p>
-                    <p className="font-body text-sm mt-0.5 text-on-surface-variant">{s.desc}</p>
+                    <p className="font-body text-sm mt-0.5 opacity-80">{s.desc}</p>
                   </button>
                 ))}
               </div>
@@ -262,17 +268,17 @@ export function NewConsultationModal({ open, onClose }: Props) {
               {/* Token balance banner */}
               {tokenBalance !== null && !hasTokens ? (
                 <div className="bg-error-container rounded-2xl border border-error p-4 flex items-center gap-3">
-                  <span className="material-symbols-outlined text-error">token</span>
+                  <span aria-hidden className="material-symbols-outlined text-error">token</span>
                   <div>
                     <p className="font-headline font-semibold text-on-error-container text-sm">Sin tokens disponibles</p>
                     <p className="font-body text-xs text-on-error-container mt-0.5">
-                      Esperá la asignación semanal (lunes) o comprá tokens adicionales.
+                      Espera la asignación semanal (lunes) o compra tokens adicionales.
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="bg-primary-fixed/20 rounded-2xl border border-primary/60 p-4 flex items-center gap-3">
-                  <span className="material-symbols-outlined text-primary">token</span>
+                  <span aria-hidden className="material-symbols-outlined text-primary">token</span>
                   <p className="font-body text-xs text-on-surface">
                     Se descontará <strong>1 token</strong> de tu saldo actual
                     {tokenBalance !== null ? ` (${tokenBalance} disponibles)` : ""}.
@@ -287,14 +293,14 @@ export function NewConsultationModal({ open, onClose }: Props) {
             {step > 0 ? (
               <button
                 onClick={() => setStep((s) => s - 1)}
-                className="flex-1 py-3.5 rounded-2xl border-2 border-outline font-headline font-semibold text-on-surface hover:bg-surface-container-low transition-all"
+                className="flex-1 py-3.5 rounded-2xl border-2 border-outline font-headline font-semibold text-on-surface hover:bg-surface-container-low transition"
               >
                 Atrás
               </button>
             ) : (
               <button
                 onClick={onClose}
-                className="flex-1 py-3.5 rounded-2xl border-2 border-outline font-headline font-semibold text-on-surface hover:bg-surface-container-low transition-all"
+                className="flex-1 py-3.5 rounded-2xl border-2 border-outline font-headline font-semibold text-on-surface hover:bg-surface-container-low transition"
               >
                 Cancelar
               </button>
@@ -304,7 +310,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
               <button
                 onClick={() => setStep((s) => s + 1)}
                 disabled={!canAdvance()}
-                className="flex-1 py-3.5 rounded-2xl bg-primary font-headline font-semibold text-on-primary shadow-lg disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed transition-all"
+                className="flex-1 py-3.5 rounded-2xl bg-primary font-headline font-semibold text-on-primary shadow-lg disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed transition"
               >
                 Continuar
               </button>
@@ -312,7 +318,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
               <button
                 onClick={handleSubmit}
                 disabled={loading || !hasTokens}
-                className="flex-1 py-3.5 rounded-2xl bg-primary font-headline font-semibold text-on-primary shadow-lg disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 rounded-2xl bg-primary font-headline font-semibold text-on-primary shadow-lg disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:shadow-none disabled:opacity-100 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -335,7 +341,7 @@ export function NewConsultationModal({ open, onClose }: Props) {
         }
         @media (min-width: 768px) {
           .animate-slide-up {
-            animation: slide-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: slide-up 0.3s cubic-bezier(0.32, 0.72, 0, 1);
           }
         }
       `}</style>

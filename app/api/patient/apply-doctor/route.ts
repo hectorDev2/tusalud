@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
   const profile = auth.auth.profile
 
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { specialty } = body
 
   if (!specialty?.trim()) {
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
   if (existing) {
     const msg = existing.status === "pending"
-      ? "Ya tenés una solicitud pendiente de revisión"
+      ? "Ya tienes una solicitud pendiente de revisión"
       : "Tu solicitud ya fue procesada"
     return Response.json(err(msg), { status: 409 })
   }

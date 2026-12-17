@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { usePathname } from "next/navigation"
+import { LoadError } from "@/components/load-error"
 import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { useToast } from "@/components/toast"
@@ -70,7 +70,7 @@ function TagList({
   return (
     <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
       <div className="flex items-center gap-2 mb-4">
-        <span className="material-symbols-outlined text-on-surface-variant">{icon}</span>
+        <span aria-hidden className="material-symbols-outlined text-on-surface-variant">{icon}</span>
         <h3 className="font-headline font-semibold text-on-surface">{label}</h3>
         <span className="ml-auto text-xs font-semibold text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-full">
           {items.length}
@@ -79,7 +79,7 @@ function TagList({
 
       <div className="flex flex-wrap gap-2 mb-4 min-h-[28px]">
         {items.length === 0 ? (
-          <span className="text-xs text-on-surface-variant/60">Sin registros</span>
+          <span className="text-xs text-on-surface-variant">Sin registros</span>
         ) : (
           items.map((item, i) => (
             <span key={i} className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full ${colorMap.badge}`}>
@@ -90,7 +90,7 @@ function TagList({
                 className="hover:opacity-70 transition-opacity disabled:opacity-40"
                 aria-label={`Eliminar ${item}`}
               >
-                <span className="material-symbols-outlined text-[14px]">close</span>
+                <span aria-hidden className="material-symbols-outlined text-[14px]">close</span>
               </button>
             </span>
           ))
@@ -100,6 +100,7 @@ function TagList({
       <div className="flex gap-2">
         <input
           ref={inputRef}
+          aria-label={label}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -111,7 +112,7 @@ function TagList({
         <button
           onClick={submit}
           disabled={!input.trim() || saving}
-          className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed ${colorMap.btn}`}
+          className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed ${colorMap.btn}`}
         >
           Agregar
         </button>
@@ -146,7 +147,7 @@ function MedicationList({
   return (
     <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
       <div className="flex items-center gap-2 mb-4">
-        <span className="material-symbols-outlined text-on-surface-variant">medication</span>
+        <span aria-hidden className="material-symbols-outlined text-on-surface-variant">medication</span>
         <h3 className="font-headline font-semibold text-on-surface">Medicamentos activos</h3>
         <span className="ml-auto text-xs font-semibold text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-full">
           {items.length}
@@ -155,11 +156,11 @@ function MedicationList({
 
       <div className="space-y-2 mb-4">
         {items.length === 0 ? (
-          <p className="text-xs text-on-surface-variant/60">Sin medicamentos registrados</p>
+          <p className="text-xs text-on-surface-variant">Sin medicamentos registrados</p>
         ) : (
           items.map((m, i) => (
             <div key={i} className="flex items-center gap-3 bg-surface-container-low rounded-xl px-4 py-3">
-              <span className="material-symbols-outlined text-primary text-[18px]">medication</span>
+              <span aria-hidden className="material-symbols-outlined text-primary text-[18px]">medication</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-on-surface truncate">{m.name}</p>
                 <p className="text-xs text-on-surface-variant">
@@ -172,7 +173,7 @@ function MedicationList({
                 className="text-on-surface-variant hover:text-error transition-colors disabled:opacity-40"
                 aria-label={`Eliminar ${m.name}`}
               >
-                <span className="material-symbols-outlined text-[18px]">delete</span>
+                <span aria-hidden className="material-symbols-outlined text-[18px]">delete</span>
               </button>
             </div>
           ))
@@ -184,6 +185,7 @@ function MedicationList({
           <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Nuevo medicamento</p>
           <input
             type="text"
+            aria-label="Nombre"
             placeholder="Nombre *"
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
@@ -192,14 +194,16 @@ function MedicationList({
           <div className="grid grid-cols-2 gap-3">
             <input
               type="text"
-              placeholder="Dosis (ej: 500mg)"
+              aria-label="Dosis (ej: 500mg)"
+            placeholder="Dosis (ej: 500mg)"
               value={draft.dose}
               onChange={(e) => setDraft((d) => ({ ...d, dose: e.target.value }))}
               className="bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-on-surface-variant/50"
             />
             <input
               type="text"
-              placeholder="Frecuencia (ej: 2x día)"
+              aria-label="Frecuencia (ej: 2x día)"
+            placeholder="Frecuencia (ej: 2x día)"
               value={draft.frequency}
               onChange={(e) => setDraft((d) => ({ ...d, frequency: e.target.value }))}
               className="bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-on-surface-variant/50"
@@ -208,14 +212,14 @@ function MedicationList({
           <div className="flex gap-2">
             <button
               onClick={() => { setShowForm(false); setDraft(blank) }}
-              className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 text-sm font-semibold text-on-surface hover:bg-surface-container-low transition-all"
+              className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 text-sm font-semibold text-on-surface hover:bg-surface-container-low transition"
             >
               Cancelar
             </button>
             <button
               onClick={submit}
               disabled={!draft.name.trim() || saving}
-              className="flex-1 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="flex-1 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
               Agregar
             </button>
@@ -225,9 +229,9 @@ function MedicationList({
         <button
           onClick={() => setShowForm(true)}
           disabled={saving}
-          className="w-full py-2.5 rounded-xl border-2 border-dashed border-outline-variant/40 text-sm font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all disabled:opacity-40 flex items-center justify-center gap-2"
+          className="w-full py-2.5 rounded-xl border-2 border-dashed border-outline-variant/40 text-sm font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition disabled:opacity-40 flex items-center justify-center gap-2"
         >
-          <span className="material-symbols-outlined text-[18px]">add</span>
+          <span aria-hidden className="material-symbols-outlined text-[18px]">add</span>
           Agregar medicamento
         </button>
       )}
@@ -237,7 +241,6 @@ function MedicationList({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function PatientHistoryPage() {
-  const pathname = usePathname()
   const { toast } = useToast()
 
   const [history, setHistory] = useState<ClinicalHistory>({
@@ -247,6 +250,7 @@ export default function PatientHistoryPage() {
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     fetch("/api/patient/clinical-history")
@@ -259,8 +263,9 @@ export default function PatientHistoryPage() {
             medications: (h.medications as Medication[]) ?? [],
             chronic_conditions: (h.chronic_conditions as string[]) ?? [],
           })
-        }
+        } else if (!json.ok) setFailed(true)
       })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false))
   }, [])
 
@@ -317,7 +322,7 @@ export default function PatientHistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-dvh bg-background pb-32">
       <TopAppBar showProfile role="patient" />
 
       <div className="max-w-lg mx-auto px-4 pt-28">
@@ -337,6 +342,8 @@ export default function PatientHistoryPage() {
               </div>
             ))}
           </div>
+        ) : failed ? (
+          <LoadError />
         ) : (
           <div className="space-y-4">
             <TagList
@@ -378,14 +385,7 @@ export default function PatientHistoryPage() {
         )}
       </div>
 
-      <BottomNavBar
-        items={[
-          { label: "Inicio", icon: "home", href: "/patient", active: pathname === "/patient" },
-          { label: "Consultas", icon: "monitoring", href: "/patient/consultations", active: false },
-          { label: "Historial", icon: "health_and_safety", href: "/patient/history", active: true },
-          { label: "Cuenta", icon: "account_circle", href: "/patient/profile", active: false },
-        ]}
-      />
+      <BottomNavBar role="patient" />
     </div>
   )
 }

@@ -32,13 +32,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((message: string, type: ToastType = "info") => {
     const id = Math.random().toString(36).slice(2)
     setToasts((prev) => [...prev, { id, message, type }])
-    setTimeout(() => remove(id), 4000)
+    setTimeout(() => remove(id), type === "error" ? 8000 : 4000)
   }, [remove])
 
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none">
+      <div role="status" aria-live="polite" className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -48,13 +48,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               : "bg-surface-container-highest text-on-surface"
             }`}
           >
-            <span className="material-symbols-outlined text-lg shrink-0">
+            <span aria-hidden className="material-symbols-outlined text-lg shrink-0">
               {t.type === "success" ? "check_circle"
               : t.type === "error" ? "error" : "info"}
             </span>
             <p className="text-sm font-medium flex-1">{t.message}</p>
-            <button onClick={() => remove(t.id)} className="shrink-0 opacity-70 hover:opacity-100 transition-opacity">
-              <span className="material-symbols-outlined text-lg">close</span>
+            <button aria-label="Cerrar aviso" onClick={() => remove(t.id)} className="shrink-0 opacity-70 hover:opacity-100 transition-opacity">
+              <span aria-hidden className="material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         ))}

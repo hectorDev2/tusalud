@@ -183,9 +183,9 @@ const tokenTransactions: TokenTransaction[] = [
 
 export const messages: Message[] = [
   { id: "m1", from: "d1", fromName: "Dr. Sarah Miller", fromInitials: "SM", preview: "Tu receta fue enviada a la farmacia. Saludos, Dra. Miller", time: "Hace 2h", unread: true, threadId: "c1" },
-  { id: "m2", from: "d2", fromName: "Dr. James Chen", fromInitials: "JC", preview: "Los resultados de laboratorio están listos. Podés...", time: "Ayer", unread: false, threadId: "c5" },
-  { id: "m3", from: "d4", fromName: "Dr. Elena Vance", fromInitials: "EV", preview: "Recordatorio: tenés consulta mañana a las 9:00 AM", time: "15 Oct", unread: false, threadId: "c7" },
-  { id: "m4", from: "d5", fromName: "Dr. Marcus Thorne", fromInitials: "MT", preview: "Tu presión arterial está estable. Seguí con...", time: "10 Oct", unread: false, threadId: "c4" },
+  { id: "m2", from: "d2", fromName: "Dr. James Chen", fromInitials: "JC", preview: "Los resultados de laboratorio están listos. Puedes...", time: "Ayer", unread: false, threadId: "c5" },
+  { id: "m3", from: "d4", fromName: "Dr. Elena Vance", fromInitials: "EV", preview: "Recordatorio: tienes consulta mañana a las 9:00 AM", time: "15 Oct", unread: false, threadId: "c7" },
+  { id: "m4", from: "d5", fromName: "Dr. Marcus Thorne", fromInitials: "MT", preview: "Tu presión arterial está estable. Sigue con...", time: "10 Oct", unread: false, threadId: "c4" },
   { id: "m5", from: "system", fromName: "TuSalud", fromInitials: "TS", preview: "Tus 3 tokens semanales fueron acreditados", time: "8 Oct", unread: true, threadId: "tokens" },
 ]
 

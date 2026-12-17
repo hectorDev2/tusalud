@@ -23,7 +23,7 @@ export async function PATCH(request: NextRequest) {
   if (!auth.ok) return auth.response
   const { supabase, user } = auth.auth
 
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { available } = body
 
   if (typeof available !== "boolean") {

@@ -7,7 +7,8 @@ import { useSession, useRedirectIfAuthenticated } from "@/lib/use-session"
 import { useToast } from "@/components/toast"
 import { GoogleAuthButton } from "@/components/google-auth-button"
 
-const DEMO_PROFILES = [
+// Accesos de prueba: solo en desarrollo, nunca en el build de producción.
+const DEMO_PROFILES = process.env.NODE_ENV !== "development" ? [] : [
   { label: "Paciente", icon: "person", email: "patient@test.com", password: "123", color: "bg-tertiary-fixed/30 text-tertiary hover:bg-tertiary-fixed/50" },
   { label: "Médico", icon: "stethoscope", email: "doctor@test.com", password: "123", color: "bg-primary-fixed/30 text-primary hover:bg-primary-fixed/50" },
   { label: "Admin", icon: "admin_panel_settings", email: "admin@admin.com", password: "admin", color: "bg-secondary-container text-secondary hover:bg-secondary-container/70" },
@@ -28,34 +29,27 @@ export default function LoginPage() {
     setLoading(true)
     setError("")
 
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    })
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+      const json = await res.json()
+      if (!json.ok) throw new Error(json.error || "Error al iniciar sesión")
 
-    const json = await res.json()
-    console.log("Login response:", json)
+      // Refresh the client state from the Supabase session, never from the
+      // response body or localStorage.
+      await saveUser()
 
-    if (!json.ok) {
-      setError(json.error || "Error al iniciar sesión")
-      toast(json.error || "Error al iniciar sesión", "error")
+      // Force a full page reload to bypass Next.js router
+      window.location.replace("/" + json.data.user.role)
+    } catch (loginError) {
+      const message = loginError instanceof Error ? loginError.message : "Error al iniciar sesión"
+      setError(message)
+      toast(message, "error")
       setLoading(false)
-      return
     }
-
-    const userData = json.data.user
-    console.log("User data:", userData)
-
-    // Refresh the client state from the Supabase session, never from the
-    // response body or localStorage.
-    await saveUser()
-
-    const role = userData.role
-    console.log("Redirecting to:", role)
-
-    // Force a full page reload to bypass Next.js router
-    window.location.replace("/" + role)
   }
 
   function handleGoogleAuthSuccess(role: "patient" | "doctor" | "admin") {
@@ -63,20 +57,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-dvh bg-background">
       <TopAppBar role="public" />
 
       {/* Decorative blurs */}
       <div className="pointer-events-none fixed top-0 right-0 h-[400px] w-[400px] rounded-full bg-primary/5 blur-[120px]" />
       <div className="pointer-events-none fixed bottom-0 left-0 h-[300px] w-[300px] rounded-full bg-tertiary/5 blur-[100px]" />
 
-      <main className="flex min-h-screen items-center justify-center px-6 pt-24 pb-12">
+      <main className="flex min-h-dvh items-center justify-center px-6 pt-24 pb-12">
         <div className="w-full max-w-md">
           {/* Card */}
           <div className="rounded-3xl bg-surface-container-lowest p-8 shadow-[0_12px_48px_rgba(25,28,30,0.06)] md:p-10">
             <div className="text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-fixed/30 text-primary">
-                <span className="material-symbols-outlined text-2xl">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl brand-panel text-white">
+                <span aria-hidden className="material-symbols-outlined text-2xl">
                   psychiatry
                 </span>
               </div>
@@ -89,7 +83,7 @@ export default function LoginPage() {
             </div>
 
             {/* Demo profiles */}
-            <div className="mt-6">
+            {DEMO_PROFILES.length > 0 && <div className="mt-6">
               <p className="mb-2 text-center text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                 Acceso rápido — demo
               </p>
@@ -104,16 +98,16 @@ export default function LoginPage() {
                     }}
                     className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-semibold transition-colors ${p.color}`}
                   >
-                    <span className="material-symbols-outlined text-xl">{p.icon}</span>
+                    <span aria-hidden className="material-symbols-outlined text-xl">{p.icon}</span>
                     {p.label}
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Form */}
             {error && (
-              <div className="mt-6 rounded-xl bg-error-container/50 px-4 py-3 text-sm font-medium text-error">
+              <div role="alert" className="mt-6 rounded-xl bg-error-container/50 px-4 py-3 text-sm font-medium text-error">
                 {error}
               </div>
             )}
@@ -131,6 +125,8 @@ export default function LoginPage() {
                 </label>
                 <input
                   id="email"
+                  required
+                  autoComplete="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -147,16 +143,12 @@ export default function LoginPage() {
                   >
                     Contraseña
                   </label>
-                  <Link
-                    href="#"
-                    className="text-xs font-medium text-primary hover:underline"
-                  >
-                    ¿Olvidaste?
-                  </Link>
                 </div>
                 <div className="relative mt-2">
                   <input
                     id="password"
+                    required
+                    autoComplete="current-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -169,7 +161,7 @@ export default function LoginPage() {
                     className="absolute right-0 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
                     aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                   >
-                    <span className="material-symbols-outlined text-lg">
+                    <span aria-hidden className="material-symbols-outlined text-lg">
                       {showPassword ? "visibility_off" : "visibility"}
                     </span>
                   </button>
@@ -179,7 +171,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="primary-gradient w-full rounded-2xl py-4 font-semibold text-on-primary shadow-xl shadow-primary/15 hover:scale-[1.01] active:scale-[0.99] transition-all text-base disabled:opacity-60 disabled:hover:scale-100"
+                className="primary-gradient w-full rounded-2xl py-4 font-semibold text-white shadow-xl shadow-primary/15 hover:scale-[1.01] active:scale-[0.99] transition text-base disabled:opacity-60 disabled:hover:scale-100"
               >
                 {loading ? "Ingresando..." : "Continuar"}
               </button>
@@ -189,7 +181,7 @@ export default function LoginPage() {
             <div className="mt-8 flex items-center gap-4">
               <div className="h-px flex-1 bg-outline-variant/50" />
               <span className="text-xs font-medium text-on-surface-variant uppercase tracking-widest">
-                o continuá con
+                o continúa con
               </span>
               <div className="h-px flex-1 bg-outline-variant/50" />
             </div>
@@ -217,7 +209,7 @@ export default function LoginPage() {
 
           {/* Policy links */}
           <p className="mt-8 text-center text-xs text-on-surface-variant">
-            Al continuar, aceptás nuestros{" "}
+            Al continuar, aceptas nuestros{" "}
             <Link href="#" className="underline hover:text-primary transition-colors">
               Términos de Servicio
             </Link>{" "}

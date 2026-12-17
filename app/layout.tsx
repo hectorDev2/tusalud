@@ -20,7 +20,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "TuSalud | Telemedicina Premium",
   description:
-    "Viví un santuario para tu salud. Telemedicina segura y centrada en las personas que prioriza tu tranquilidad.",
+    "Vive un santuario para tu salud. Telemedicina segura y centrada en las personas que prioriza tu tranquilidad.",
 }
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={`${manrope.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
@@ -50,8 +50,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-background text-on-surface font-body antialiased">
-        <DevNavBar />
+      <body className="min-h-dvh bg-background text-on-surface font-body antialiased">
+        {process.env.NODE_ENV === "development" && <DevNavBar />}
         <ToastProvider>
           {children}
           <BugReportWidget />

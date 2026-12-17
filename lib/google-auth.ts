@@ -17,7 +17,7 @@ export async function startGoogleAuth({ onSuccess, onError }: GoogleAuthCallback
   )
 
   if (!popup) {
-    onError("Habilitá las ventanas emergentes para continuar con Google")
+    onError("Habilita las ventanas emergentes para continuar con Google")
     return
   }
 

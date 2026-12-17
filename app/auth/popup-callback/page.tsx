@@ -30,13 +30,13 @@ export default function GooglePopupCallbackPage() {
   }, [])
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-center">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-6 text-center">
       <div>
         <p className="text-lg font-semibold text-on-surface">
           Autenticación con Google
         </p>
         <p className="mt-2 text-sm text-on-surface-variant">
-          {"Procesando la autenticación… Ya podés cerrar esta ventana."}
+          {"Procesando la autenticación… Ya puedes cerrar esta ventana."}
         </p>
       </div>
     </main>

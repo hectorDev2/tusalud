@@ -2,25 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { PulseLine } from "@/components/pulse-line"
 import { AdminLayout } from "@/components/admin-layout"
 import { CardSkeleton } from "@/components/skeleton"
-
-const sidebarItems = [
-  { label: "Panel", icon: "dashboard", href: "/admin", active: true },
-  { label: "Registros de Pacientes", icon: "folder_shared", href: "/admin/patient-records" },
-  { label: "Aprobaciones de Doctores", icon: "verified_user", href: "/admin/doctor-approvals" },
-  { label: "Gestión de Usuarios", icon: "group", href: "/admin/user-management" },
-  { label: "Libro de Tokens", icon: "payments", href: "/admin/token-ledger" },
-  { label: "Reportes de errores", icon: "bug_report", href: "/admin/bug-reports" },
-]
-
-const bottomNavItems = [
-  { label: "Inicio", icon: "home", href: "/admin", active: true },
-  { label: "Consultas", icon: "video_chat", href: "/admin/doctor-approvals" },
-  { label: "Tokens", icon: "payments", href: "/admin/token-ledger" },
-  { label: "Reportes", icon: "bug_report", href: "/admin/bug-reports" },
-  { label: "Perfil", icon: "person", href: "/admin" },
-]
 
 interface Stats {
   activeUsers: number
@@ -79,14 +63,11 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout
-      title="Panel de Administración"
-      subtitle="Control de Sistemas de Salud"
-      sidebarItems={sidebarItems}
-      bottomNavItems={bottomNavItems}
     >
-      <div className="pt-6 pb-6">
-        <h1 className="text-2xl md:text-3xl font-bold font-headline text-on-surface">Visión general del sistema</h1>
-        <p className="text-on-surface-variant mt-1 text-sm md:text-base">
+      <div className="brand-panel relative mb-6 overflow-hidden rounded-3xl p-6 pt-16 text-white md:p-8 md:pt-20">
+          <PulseLine className="absolute inset-x-0 top-3 h-16 w-full text-white/25" />
+        <h1 className="text-2xl md:text-3xl font-bold font-headline text-white">Visión general del sistema</h1>
+        <p className="text-white/85 mt-1 text-sm md:text-base">
           Métricas en tiempo real y acciones pendientes en TuSalud
         </p>
       </div>
@@ -99,7 +80,7 @@ export default function AdminDashboard() {
         </div>
       ) : error ? (
         <div className="mb-8 rounded-2xl border border-error/30 bg-error-container p-8 text-center">
-          <span className="material-symbols-outlined text-4xl text-error">cloud_off</span>
+          <span aria-hidden className="material-symbols-outlined text-4xl text-error">cloud_off</span>
           <p className="mt-2 text-sm text-on-error-container">{error}</p>
           <button type="button" onClick={retryLoading} className="mt-4 rounded-xl bg-error px-4 py-2 text-sm font-semibold text-on-error">
             Reintentar
@@ -110,17 +91,17 @@ export default function AdminDashboard() {
           <div className="bg-surface-container-lowest rounded-2xl p-5 md:p-6 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 rounded-xl bg-primary-fixed/30 flex items-center justify-center">
-                <span className="material-symbols-outlined text-primary">person_play</span>
+                <span aria-hidden className="material-symbols-outlined text-primary">person_play</span>
               </div>
             </div>
             <p className="text-2xl md:text-3xl font-bold font-headline text-on-surface">{formatNumber(stats.activeUsers)}</p>
             <p className="text-sm text-on-surface-variant mt-1">Usuarios activos</p>
           </div>
 
-          <div className="rounded-2xl p-5 md:p-6 shadow-[0_12px_48px_rgba(25,28,30,0.06)] primary-gradient text-on-primary">
+          <div className="rounded-2xl p-5 md:p-6 shadow-[0_12px_48px_rgba(25,28,30,0.06)] primary-gradient text-white">
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 rounded-xl bg-surface-container-lowest/20 flex items-center justify-center">
-                <span className="material-symbols-outlined">video_chat</span>
+                <span aria-hidden className="material-symbols-outlined">video_chat</span>
               </div>
             </div>
             <p className="text-2xl md:text-3xl font-bold font-headline">{formatNumber(stats.totalConsultations)}</p>
@@ -130,10 +111,10 @@ export default function AdminDashboard() {
           <div className="bg-surface-container-lowest rounded-2xl p-5 md:p-6 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 rounded-xl bg-error-container flex items-center justify-center">
-                <span className="material-symbols-outlined text-on-error-container">how_to_reg</span>
+                <span aria-hidden className="material-symbols-outlined text-on-error-container">how_to_reg</span>
               </div>
               {stats.pendingApprovals > 0 && (
-                <span className="text-[10px] font-bold uppercase tracking-widest bg-error-container text-on-error-container px-2.5 py-1 rounded-lg">
+                <span className="text-xs font-bold uppercase tracking-widest bg-error-container text-on-error-container px-2.5 py-1 rounded-lg">
                   PENDIENTE
                 </span>
               )}
@@ -154,7 +135,7 @@ export default function AdminDashboard() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-primary-fixed/30 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-primary">verified_user</span>
+                  <span aria-hidden className="material-symbols-outlined text-primary">verified_user</span>
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-on-surface group-hover:text-primary transition-colors text-sm md:text-base">
@@ -167,7 +148,7 @@ export default function AdminDashboard() {
                   </p>
                 </div>
               </div>
-              <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
+              <span aria-hidden className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
                 chevron_right
               </span>
             </Link>
@@ -178,7 +159,7 @@ export default function AdminDashboard() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-secondary">group</span>
+                  <span aria-hidden className="material-symbols-outlined text-secondary">group</span>
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-on-surface group-hover:text-primary transition-colors text-sm md:text-base">
@@ -187,7 +168,7 @@ export default function AdminDashboard() {
                   <p className="text-sm text-on-surface-variant truncate">Gestiona pacientes y personal</p>
                 </div>
               </div>
-              <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
+              <span aria-hidden className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors shrink-0">
                 chevron_right
               </span>
             </Link>
@@ -197,7 +178,7 @@ export default function AdminDashboard() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold font-headline text-on-surface">Tokens en circulación</h2>
-            <Link href="/admin/token-ledger" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/admin/token-ledger" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
               Ver todo
             </Link>
           </div>

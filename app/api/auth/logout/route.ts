@@ -9,8 +9,8 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json(ok({ message: "Sesión cerrada" }))
 
-  for (const { name, value } of supabaseResponse.cookies.getAll()) {
-    response.cookies.set(name, value)
+  for (const cookie of supabaseResponse.cookies.getAll()) {
+    response.cookies.set(cookie)
   }
 
   // Explicitly clear auth cookies

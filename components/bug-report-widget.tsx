@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { useSession } from "@/lib/use-session"
 import { useToast } from "@/components/toast"
+import { useDialog } from "@/lib/use-dialog"
 
 const priorities = [
   { value: "low", label: "Baja" },
@@ -51,6 +52,8 @@ export function BugReportWidget() {
       window.removeEventListener("unhandledrejection", handleRejection)
     }
   }, [])
+
+  const dialogRef = useDialog(open, () => { if (!sending) setOpen(false) })
 
   if (sessionLoading || !user) return null
 
@@ -112,21 +115,21 @@ export function BugReportWidget() {
         title="Reportar un problema"
         className="fixed bottom-24 right-4 z-[70] flex items-center gap-2 rounded-full bg-secondary px-4 py-3 text-sm font-semibold text-on-secondary shadow-xl transition hover:scale-[1.02] md:bottom-6"
       >
-        <span className="material-symbols-outlined text-lg">bug_report</span>
+        <span aria-hidden className="material-symbols-outlined text-lg">bug_report</span>
         <span className="hidden sm:inline">Reportar un problema</span>
       </button>
 
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-4 backdrop-blur-sm sm:items-center">
-          <div role="dialog" aria-modal="true" aria-labelledby="bug-report-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-surface-container-lowest p-6 shadow-2xl md:p-8">
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="bug-report-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-surface-container-lowest p-6 shadow-2xl md:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-widest text-secondary">Ayuda y soporte</p>
                 <h2 id="bug-report-title" className="font-headline text-2xl font-bold text-on-surface">Reportar un problema</h2>
-                <p className="mt-1 text-sm text-on-surface-variant">Contanos qué pasó y adjuntá una captura si podés.</p>
+                <p className="mt-1 text-sm text-on-surface-variant">Cuéntanos qué pasó y adjunta una captura si puedes.</p>
               </div>
               <button type="button" onClick={closeReport} aria-label="Cerrar" className="rounded-xl p-2 text-on-surface-variant hover:bg-surface-container-low">
-                <span className="material-symbols-outlined">close</span>
+                <span aria-hidden className="material-symbols-outlined">close</span>
               </button>
             </div>
 
@@ -153,7 +156,7 @@ export function BugReportWidget() {
                   minLength={10}
                   maxLength={10000}
                   rows={5}
-                  placeholder="Describí los pasos para reproducir el problema..."
+                  placeholder="Describe los pasos para reproducir el problema..."
                   className="w-full resize-y rounded-2xl border border-outline-variant/40 bg-surface-container-low px-4 py-3 text-sm text-on-surface outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 />
               </label>

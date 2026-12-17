@@ -5,21 +5,6 @@ import { AdminLayout } from "@/components/admin-layout"
 import { ListSkeleton } from "@/components/skeleton"
 import { useToast } from "@/components/toast"
 
-const sidebarItems = [
-  { label: "Panel", icon: "dashboard", href: "/admin" },
-  { label: "Registros de Pacientes", icon: "folder_shared", href: "/admin/patient-records" },
-  { label: "Aprobaciones de Doctores", icon: "verified_user", href: "/admin/doctor-approvals", active: true },
-  { label: "Gestión de Usuarios", icon: "group", href: "/admin/user-management" },
-  { label: "Libro de Tokens", icon: "payments", href: "/admin/token-ledger" },
-]
-
-const bottomNavItems = [
-  { label: "Inicio", icon: "home", href: "/admin" },
-  { label: "Aprobaciones", icon: "verified_user", href: "/admin/doctor-approvals", active: true },
-  { label: "Tokens", icon: "payments", href: "/admin/token-ledger" },
-  { label: "Perfil", icon: "person", href: "/admin" },
-]
-
 interface Approval {
   id: string
   name: string
@@ -70,6 +55,7 @@ export default function DoctorApprovals() {
   }
 
   async function handleReject(id: string) {
+    if (!window.confirm("¿Rechazar y eliminar esta solicitud?")) return
     setActing(id)
     const res = await fetch(`/api/admin/approvals/${id}`, { method: "DELETE" })
     if (res.ok) {
@@ -84,7 +70,7 @@ export default function DoctorApprovals() {
   const pending = approvals.filter((a) => a.status === "pending")
 
   return (
-    <AdminLayout title="Panel de Administración" subtitle="Control de Sistemas de Salud" sidebarItems={sidebarItems} bottomNavItems={bottomNavItems}>
+    <AdminLayout>
       <div className="pt-6 pb-6">
         <h1 className="text-2xl md:text-3xl font-bold font-headline text-on-surface">Aprobaciones de Doctores</h1>
         <p className="text-on-surface-variant mt-1 text-sm md:text-base">Revisa y verifica las credenciales de los profesionales médicos antes de otorgar acceso al sistema</p>
@@ -109,7 +95,7 @@ export default function DoctorApprovals() {
         <ListSkeleton count={3} />
       ) : pending.length === 0 ? (
         <div className="text-center py-16 bg-surface-container-lowest rounded-2xl">
-          <span className="material-symbols-outlined text-5xl text-on-surface-variant/30">verified_user</span>
+          <span aria-hidden className="material-symbols-outlined text-5xl text-on-surface-variant/30">verified_user</span>
           <p className="mt-4 text-sm text-on-surface-variant">No hay solicitudes pendientes</p>
         </div>
       ) : (
@@ -124,7 +110,7 @@ export default function DoctorApprovals() {
                     <p className="font-semibold text-on-surface truncate">{doc.name}</p>
                     <p className="text-sm text-on-surface-variant">{doc.specialty}</p>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest bg-primary-fixed/30 text-primary px-2.5 py-1 rounded-lg shrink-0">Pendiente</span>
+                  <span className="text-xs font-bold uppercase tracking-widest bg-primary-fixed/30 text-primary px-2.5 py-1 rounded-lg shrink-0">Pendiente</span>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => handleApprove(doc.id)} disabled={acting === doc.id}
@@ -164,10 +150,10 @@ export default function DoctorApprovals() {
                       </td>
                       <td className="px-6 py-4 text-sm text-on-surface-variant">{doc.specialty}</td>
                       <td className="px-6 py-4">
-                        <span className="text-[10px] font-bold uppercase tracking-widest bg-primary-fixed/30 text-primary px-2.5 py-1 rounded-lg">Pendiente</span>
+                        <span className="text-xs font-bold uppercase tracking-widest bg-primary-fixed/30 text-primary px-2.5 py-1 rounded-lg">Pendiente</span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-end gap-2">
                           <button onClick={() => handleApprove(doc.id)} disabled={acting === doc.id}
                             className="px-4 py-1.5 text-sm font-semibold rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary/90 transition-colors disabled:opacity-50"
                           >{acting === doc.id ? "..." : "Aprobar"}</button>

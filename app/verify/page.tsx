@@ -21,17 +21,17 @@ export default function VerifyPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-background overflow-hidden">
+    <div className="relative min-h-dvh bg-background overflow-hidden">
       {/* Decorative blurs */}
       <div className="pointer-events-none fixed top-1/3 -left-40 h-[400px] w-[400px] rounded-full bg-primary/5 blur-[120px]" />
       <div className="pointer-events-none fixed bottom-0 right-0 h-[350px] w-[350px] rounded-full bg-tertiary/5 blur-[100px]" />
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-12">
+      <main className="relative z-10 flex min-h-dvh items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <div className="rounded-3xl bg-surface-container-lowest p-8 shadow-[0_12px_48px_rgba(25,28,30,0.06)] md:p-10">
             {/* Success toast */}
             <div className="mb-8 flex items-center gap-3 rounded-2xl bg-tertiary-fixed/20 px-5 py-4">
-              <span className="material-symbols-outlined text-tertiary">
+              <span aria-hidden className="material-symbols-outlined text-tertiary">
                 verified
               </span>
               <span className="text-sm font-medium text-tertiary">
@@ -42,10 +42,10 @@ export default function VerifyPage() {
             {/* Illustration area */}
             <div className="mx-auto flex h-48 w-48 items-center justify-center rounded-3xl bg-surface-container-low md:h-56 md:w-56">
               <div className="relative">
-                <span className="material-symbols-outlined text-7xl text-primary/30">
+                <span aria-hidden className="material-symbols-outlined text-7xl text-primary/30">
                   mail
                 </span>
-                <span className="material-symbols-outlined absolute -bottom-2 -right-2 text-2xl text-primary">
+                <span aria-hidden className="material-symbols-outlined absolute -bottom-2 -right-2 text-2xl text-primary">
                   shield
                 </span>
               </div>
@@ -64,9 +64,9 @@ export default function VerifyPage() {
             <div className="mt-8 space-y-4">
               <Link
                 href="/patient"
-                className="primary-gradient flex items-center justify-center gap-2 w-full rounded-2xl py-4 font-semibold text-on-primary shadow-xl shadow-primary/15 hover:scale-[1.01] active:scale-[0.99] transition-all text-base"
+                className="primary-gradient flex items-center justify-center gap-2 w-full rounded-2xl py-4 font-semibold text-white shadow-xl shadow-primary/15 hover:scale-[1.01] active:scale-[0.99] transition text-base"
               >
-                <span className="material-symbols-outlined text-lg">
+                <span aria-hidden className="material-symbols-outlined text-lg">
                   check_circle
                 </span>
                 Ya verifiqué mi email — Ir al Dashboard

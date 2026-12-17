@@ -10,11 +10,13 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response
   const { supabase, user } = auth.auth
 
-  const { data: patient } = await supabase
+  const { data: patient, error } = await supabase
     .from("patients")
     .select("id, age, gender, allergies, medications, chronic_conditions, blood_type, blood_pressure, heart_rate, height, weight")
     .eq("id", user.id)
-    .single()
+    .maybeSingle()
+
+  if (error) return Response.json(err("No se pudo cargar tu historial"), { status: 500 })
 
   return Response.json(ok({ clinicalHistory: patient ?? null }))
 }
@@ -24,7 +26,7 @@ export async function PATCH(request: NextRequest) {
   if (!auth.ok) return auth.response
   const { supabase, user } = auth.auth
 
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { allergies, medications, chronic_conditions, age, gender, blood_type, height, weight } = body
 
   // Build update object — only include defined fields

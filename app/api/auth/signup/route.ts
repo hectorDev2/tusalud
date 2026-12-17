@@ -3,7 +3,7 @@ import { ok, err, type AuthResponse } from "@/lib/api-types"
 import { createRouteClientWithResponse, getServiceClient } from "@/lib/supabase"
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { name, email, password } = body
 
   if (!name || !email || !password) {
@@ -89,8 +89,8 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json(ok<AuthResponse>({ user }))
 
-  for (const { name, value } of supabaseResponse.cookies.getAll()) {
-    response.cookies.set(name, value)
+  for (const cookie of supabaseResponse.cookies.getAll()) {
+    response.cookies.set(cookie)
   }
 
   return response

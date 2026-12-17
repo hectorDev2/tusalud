@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 // POST /api/auth/verify
 // Resends the Supabase signup confirmation email to the given address.
 export async function POST(request: NextRequest) {
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { email } = body
 
   if (!email?.trim()) {

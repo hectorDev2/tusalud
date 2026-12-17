@@ -54,7 +54,7 @@ export async function PATCH(request: NextRequest) {
   const userId = typeof body.userId === "string" ? body.userId.trim() : ""
   if (!userId) return Response.json(err("userId requerido"), { status: 400 })
   if (userId === auth.auth.user.id) {
-    return Response.json(err("No podés suspender tu propio usuario"), { status: 400 })
+    return Response.json(err("No puedes suspender tu propio usuario"), { status: 400 })
   }
 
   const sb = getServiceClient()

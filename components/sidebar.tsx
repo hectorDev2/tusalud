@@ -37,7 +37,7 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
         className="fixed top-4 left-4 z-[80] md:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/30 text-on-surface-variant hover:text-primary transition-colors"
         aria-label="Abrir menú"
       >
-        <span className="material-symbols-outlined">menu</span>
+        <span aria-hidden className="material-symbols-outlined">menu</span>
       </button>
 
       {/* Mobile overlay */}
@@ -57,8 +57,8 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
         <div className="px-6 py-8 flex flex-col h-full">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl primary-gradient flex items-center justify-center text-on-primary">
-                <span className="material-symbols-outlined text-xl">
+              <div className="w-10 h-10 rounded-xl primary-gradient flex items-center justify-center text-white">
+                <span aria-hidden className="material-symbols-outlined text-xl">
                   medical_services
                 </span>
               </div>
@@ -66,10 +66,10 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
                 <h2 className="font-headline font-bold text-primary text-base">
                   TuSalud
                 </h2>
-                <p className="font-headline text-[10px] text-on-surface-variant uppercase tracking-tighter">
+                <p className="font-headline text-xs text-on-surface-variant uppercase tracking-tighter">
                   {title}
                 </p>
-                <p className="font-body text-[9px] text-on-surface-variant/70">
+                <p className="font-body text-xs text-on-surface-variant">
                   {subtitle}
                 </p>
               </div>
@@ -78,7 +78,7 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
               onClick={() => setOpen(false)}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span aria-hidden className="material-symbols-outlined text-lg">close</span>
             </button>
           </div>
           <nav className="flex-1 space-y-1">
@@ -87,13 +87,13 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
                 key={item.label}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 transition-all font-headline font-medium text-sm ${
+                className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 transition font-headline font-medium text-sm ${
                   item.active
                     ? "bg-primary-fixed/30 text-primary"
                     : "text-on-surface-variant hover:bg-surface-container-low"
                 }`}
               >
-                <span className="material-symbols-outlined text-lg">{item.icon}</span>
+                <span aria-hidden className="material-symbols-outlined text-lg">{item.icon}</span>
                 {item.label}
               </Link>
             ))}
@@ -104,7 +104,7 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
               onClick={handleLogout}
               className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-headline font-medium text-sm text-error hover:bg-error-container/40 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">logout</span>
+              <span aria-hidden className="material-symbols-outlined text-lg">logout</span>
               Cerrar sesión
             </button>
           </div>
@@ -115,8 +115,8 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
       <aside className="hidden md:flex flex-col h-full w-80 fixed left-0 top-0 z-[60] bg-surface-container-lowest rounded-r-3xl shadow-lg">
         <div className="px-8 py-10 flex flex-col items-start flex-1">
           <div className="flex items-center gap-3 mb-10">
-            <div className="w-12 h-12 rounded-2xl primary-gradient flex items-center justify-center text-on-primary">
-              <span className="material-symbols-outlined text-2xl">
+            <div className="w-12 h-12 rounded-2xl primary-gradient flex items-center justify-center text-white">
+              <span aria-hidden className="material-symbols-outlined text-2xl">
                 medical_services
               </span>
             </div>
@@ -127,7 +127,7 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
               <p className="font-headline font-medium text-xs text-on-surface-variant uppercase tracking-tighter">
                 {title}
               </p>
-              <p className="font-body text-[10px] text-on-surface-variant/70">
+              <p className="font-body text-xs text-on-surface-variant">
                 {subtitle}
               </p>
             </div>
@@ -137,13 +137,13 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 transition-all duration-400 font-headline font-medium text-sm ${
+                className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 transition duration-300 font-headline font-medium text-sm ${
                   item.active
                     ? "bg-primary-fixed/30 text-primary"
                     : "text-on-surface-variant hover:bg-surface-container-low"
                 }`}
               >
-                <span className="material-symbols-outlined">{item.icon}</span>
+                <span aria-hidden className="material-symbols-outlined">{item.icon}</span>
                 {item.label}
               </Link>
             ))}
@@ -155,7 +155,7 @@ export function Sidebar({ title, subtitle, items }: SidebarProps) {
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-headline font-medium text-sm text-error hover:bg-error-container/40 transition-colors"
           >
-            <span className="material-symbols-outlined text-lg">logout</span>
+            <span aria-hidden className="material-symbols-outlined text-lg">logout</span>
             Cerrar sesión
           </button>
         </div>

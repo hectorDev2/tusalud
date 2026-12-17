@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { ListSkeleton } from "@/components/skeleton"
@@ -22,8 +21,8 @@ interface ConsultationItem {
 const filters = ["Todas", "Activas", "Completadas"] as const
 
 const avatarColors = [
-  "bg-primary-fixed text-primary",
-  "bg-tertiary-fixed text-tertiary",
+  "bg-primary-fixed text-on-primary-fixed",
+  "bg-tertiary-fixed text-on-tertiary-fixed",
   "bg-secondary-container text-secondary",
   "bg-error-container text-error",
 ]
@@ -33,7 +32,6 @@ function getInitials(name: string): string {
 }
 
 export default function PatientConsultations() {
-  const pathname = usePathname()
   const [consultations, setConsultations] = useState<ConsultationItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -92,15 +90,8 @@ export default function PatientConsultations() {
     return true
   })
 
-  const navItems = [
-    { label: "Inicio", icon: "home", href: "/patient", active: pathname === "/patient" },
-    { label: "Consultas", icon: "monitoring", href: "/patient/consultations", active: pathname.startsWith("/patient/consultations") },
-    { label: "Mensajes", icon: "chat", href: "/patient/messages" },
-    { label: "Cuenta", icon: "account_circle", href: "/patient/tokens" },
-  ]
-
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-dvh bg-background pb-28">
       <TopAppBar showProfile role="patient" />
       <main className="px-4 pt-24 space-y-6 max-w-lg mx-auto">
         <div className="flex items-center justify-between gap-3">
@@ -110,9 +101,9 @@ export default function PatientConsultations() {
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="shrink-0 flex items-center gap-1.5 primary-gradient text-white font-label text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="shrink-0 flex items-center gap-1.5 primary-gradient text-white font-label text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition"
           >
-            <span className="material-symbols-outlined text-lg">add</span>
+            <span aria-hidden className="material-symbols-outlined text-lg">add</span>
             Nueva
           </button>
         </div>
@@ -120,7 +111,7 @@ export default function PatientConsultations() {
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {filters.map((f) => (
             <button key={f} onClick={() => setActiveFilter(f)}
-              className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition ${
                 activeFilter === f ? "bg-primary text-on-primary shadow-sm" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container"
               }`}
             >
@@ -133,7 +124,7 @@ export default function PatientConsultations() {
           <ListSkeleton count={4} />
         ) : error ? (
           <div className="rounded-2xl border border-error/30 bg-error-container p-6 text-center">
-            <span className="material-symbols-outlined text-3xl text-error">cloud_off</span>
+            <span aria-hidden className="material-symbols-outlined text-3xl text-error">cloud_off</span>
             <p className="mt-2 text-sm text-on-error-container">{error}</p>
             <button
               type="button"
@@ -153,34 +144,34 @@ export default function PatientConsultations() {
                 >
                   <div className={`w-12 h-12 rounded-full flex items-center justify-center font-label font-bold text-sm flex-shrink-0 ${avatarColors[i % avatarColors.length]}`}>
                     {c.doctor ? getInitials(c.doctorName) : (
-                      <span className="material-symbols-outlined text-lg">hourglass_top</span>
+                      <span aria-hidden className="material-symbols-outlined text-lg">hourglass_top</span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-label text-sm font-semibold text-on-surface truncate">{c.doctorName}</p>
                     <p className="font-body text-xs text-on-surface-variant mt-0.5">{c.specialty}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="font-body text-[11px] text-on-surface-variant">
+                      <span className="font-body text-xs text-on-surface-variant">
                         {formatConsultationDate(c.created_at)} {formatConsultationTime(c.created_at)}
                       </span>
-                      <span className={`font-label text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${cfg.className}`}>{cfg.label}</span>
+                      <span className={`font-label text-xs font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${cfg.className}`}>{cfg.label}</span>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-on-surface-variant text-xl flex-shrink-0">chevron_right</span>
+                  <span aria-hidden className="material-symbols-outlined text-on-surface-variant text-xl flex-shrink-0">chevron_right</span>
                 </Link>
               )
             })}
           </div>
         ) : (
           <div className="bg-surface-container-low rounded-2xl p-8 text-center">
-            <span className="material-symbols-outlined text-3xl text-on-surface-variant">search</span>
+            <span aria-hidden className="material-symbols-outlined text-3xl text-on-surface-variant">search</span>
             <p className="font-body text-sm text-on-surface-variant mt-2">
-              {activeFilter === "Todas" ? "Todavía no tenés consultas. Tocá \"Nueva\" para empezar." : `No hay consultas ${activeFilter.toLowerCase()}`}
+              {activeFilter === "Todas" ? "Todavía no tienes consultas. Toca \"Nueva\" para empezar." : `No hay consultas ${activeFilter.toLowerCase()}`}
             </p>
           </div>
         )}
       </main>
-      <BottomNavBar items={navItems} />
+      <BottomNavBar role="patient" />
 
       <NewConsultationModal
         open={showModal}

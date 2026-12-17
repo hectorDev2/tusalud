@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { usePathname } from "next/navigation"
+import { LoadError } from "@/components/load-error"
 import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { useSession } from "@/lib/use-session"
@@ -41,7 +41,7 @@ function StatCard({ value, label }: { value: string | number; label: string }) {
       <p className="text-2xl font-bold font-headline text-on-surface tracking-tight">
         {value}
       </p>
-      <p className="text-[10px] font-medium text-on-surface-variant uppercase tracking-wider mt-1">
+      <p className="text-xs font-medium text-on-surface-variant uppercase tracking-wider mt-1">
         {label}
       </p>
     </div>
@@ -58,10 +58,10 @@ function getInitials(name: string): string {
 }
 
 export default function DoctorProfile() {
-  const pathname = usePathname()
   const { logout } = useSession()
   const [profile, setProfile] = useState<DoctorProfile | null>(null)
   const [stats, setStats] = useState<Stats | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     fetch("/api/doctor/profile")
@@ -70,31 +70,25 @@ export default function DoctorProfile() {
         if (json.ok) {
           setProfile(json.data.profile)
           setStats(json.data.stats)
-        }
+        } else setFailed(true)
       })
+      .catch(() => setFailed(true))
   }, [])
-
-  const navItems = [
-    { label: "Inicio", icon: "home", href: "/doctor", active: false },
-    { label: "Consultas", icon: "group", href: "/doctor/consultations", active: false },
-    { label: "Agenda", icon: "calendar_month", href: "/doctor", active: false },
-    { label: "Perfil", icon: "person", href: "/doctor/profile", active: pathname === "/doctor/profile" },
-  ]
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-background pb-32">
+      <div className="min-h-dvh bg-background pb-32">
         <TopAppBar showProfile role="doctor" />
         <main className="max-w-5xl mx-auto px-4 pt-28">
-          <p className="text-center text-on-surface-variant py-20">Cargando...</p>
+          {failed ? <LoadError /> : <p className="text-center text-on-surface-variant py-20">Cargando...</p>}
         </main>
-        <BottomNavBar items={navItems} />
+        <BottomNavBar role="doctor" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-dvh bg-background pb-32">
       <TopAppBar showProfile role="doctor" />
 
       <main className="max-w-5xl mx-auto px-4 pt-28">
@@ -162,7 +156,7 @@ export default function DoctorProfile() {
 
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   {[
-                    { label: "Asignadas", value: stats.assigned, color: "bg-secondary-fixed/40 text-secondary" },
+                    { label: "Asignadas", value: stats.assigned, color: "bg-surface-container-high text-on-surface" },
                     { label: "En progreso", value: stats.in_progress, color: "bg-tertiary-fixed/40 text-tertiary" },
                     { label: "Cerradas", value: stats.closed, color: "bg-primary-fixed/40 text-primary" },
                     { label: "Completadas", value: stats.completed, color: "bg-surface-container-high text-on-surface" },
@@ -219,20 +213,19 @@ export default function DoctorProfile() {
               <div className="space-y-2">
                 {[
                   { label: "Ver mis consultas", href: "/doctor/consultations", icon: "group" },
-                  { label: "Ver agenda", href: "/doctor/agenda", icon: "calendar_month" },
                 ].map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-low transition-colors"
                   >
-                    <span className="material-symbols-outlined text-on-surface-variant text-xl">
+                    <span aria-hidden className="material-symbols-outlined text-on-surface-variant text-xl">
                       {item.icon}
                     </span>
                     <span className="text-sm font-medium text-on-surface">
                       {item.label}
                     </span>
-                    <span className="material-symbols-outlined text-on-surface-variant text-base ml-auto">
+                    <span aria-hidden className="material-symbols-outlined text-on-surface-variant text-base ml-auto">
                       chevron_right
                     </span>
                   </a>
@@ -253,7 +246,7 @@ export default function DoctorProfile() {
         </div>
       </main>
 
-      <BottomNavBar items={navItems} />
+      <BottomNavBar role="doctor" />
     </div>
   )
 }

@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   const { data: transactions, error } = await sb
     .from("token_transactions")
-    .select("*")
+    .select("*, user:user_id(name)")
     .order("created_at", { ascending: false })
 
   if (error) return Response.json(err("No se pudieron cargar las transacciones"), { status: 500 })

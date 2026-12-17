@@ -31,15 +31,15 @@
   --color-on-primary-fixed-variant: #003447;
   --color-surface-dim: #c8cacd;
   --color-surface-container: #dfe2e6;
-  --color-error: #d32f2f;
+  --color-error: #b3261e;
   --color-on-secondary-fixed-variant: #2c3a4d;
   --color-surface-tint: #0077a3;
-  --color-primary: #0077a3;
+  --color-primary: #00648a;
   --color-on-tertiary-fixed: #001a17;
   --color-on-tertiary-container: #e0fff7;
   --color-primary-fixed-dim: #4dc9f6;
   --color-surface-container-highest: #d1d5db;
-  --color-tertiary: #00897c;
+  --color-tertiary: #00665c;
   --color-on-error-container: #b71c1c;
   --color-on-secondary-fixed: #1a2533;
   --color-tertiary-fixed-dim: #00bfa5;
@@ -102,7 +102,7 @@
   --color-on-secondary-fixed-variant: #c1d2ea;
   --color-surface-tint: #6cd3f7;
   --color-primary: #6cd3f7;
-  --color-on-tertiary-fixed: #00201c;
+  --color-on-tertiary-fixed: #c8fff4;
   --color-on-tertiary-container: #00382f;
   --color-primary-fixed-dim: #006780;
   --color-surface-container-highest: #3c4145;
@@ -154,14 +154,7 @@
 }
 
 @utility primary-gradient {
-  background: linear-gradient(135deg, #0077a3 0%, #0096c7 100%);
-}
-
-@utility text-gradient {
-  background: linear-gradient(135deg, #0077a3 0%, #0096c7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: linear-gradient(135deg, #005c80 0%, #00769c 100%);
 }
 
 @utility no-scrollbar {
@@ -186,3 +179,72 @@
 @utility animate-slide-up {
   animation: slide-up 0.25s ease-out;
 }
+
+/* ── Accesibilidad y uso táctil ─────────────────────────────── */
+:focus-visible { outline: 2px solid var(--color-primary) !important; outline-offset: 2px; }
+button:not(:disabled), select, summary { cursor: pointer; }
+button, a { touch-action: manipulation; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  button, select, textarea, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+  button { min-width: 44px; }
+  input, select, textarea { font-size: 16px !important; } /* evita el zoom automático de iOS */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sin movimiento, pero se conservan los cambios de color y opacidad. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Entrada única del hero de la portada */
+.hero-enter > * { animation: hero-in 0.5s var(--ease-out) both; }
+.hero-enter > :nth-child(2) { animation-delay: 0.12s; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ── Movimiento y texto ─────────────────────────────────────── */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 160ms;
+}
+
+@layer base {
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  button { transition: scale 160ms var(--ease-out); }
+  button:not(:disabled):active { scale: 0.97; }
+}
+
+/* ── Identidad visual ───────────────────────────────────────── */
+.bg-background {
+  background-image:
+    radial-gradient(60rem 30rem at 100% -5%, color-mix(in srgb, #00a3cc 16%, transparent), transparent 70%),
+    radial-gradient(50rem 30rem at -10% 40%, color-mix(in srgb, #00bfa5 12%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+.bg-surface-container-lowest:is(.rounded-2xl, .rounded-3xl) {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+  box-shadow: 0 1px 2px rgb(6 43 63 / 0.05), 0 12px 32px -12px rgb(6 43 63 / 0.14);
+}
+
+/* Fondo de marca para paneles destacados; el texto encima va en blanco. */
+@utility brand-panel {
+  background:
+    radial-gradient(24rem 18rem at 100% 0%, rgb(61 221 199 / 0.28), transparent 70%),
+    linear-gradient(140deg, #062b3f 0%, #00587a 55%, #00685c 100%);
+}
+
+/* Destello que recorre la línea de pulso */
+.pulse-sweep { clip-path: inset(0 100% 0 0); animation: pulse-sweep 3.2s linear infinite; }
+@keyframes pulse-sweep {
+  from { clip-path: inset(-20% 100% -20% -25%); }
+  to { clip-path: inset(-20% -25% -20% 100%); }
+}
+
+/* Hasta que carga la fuente, el nombre del icono no empuja el diseño. */
+.material-symbols-outlined { width: 1em; overflow: hidden; flex-shrink: 0; }

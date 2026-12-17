@@ -5,21 +5,6 @@ import { AdminLayout } from "@/components/admin-layout"
 import { ListSkeleton } from "@/components/skeleton"
 import { useToast } from "@/components/toast"
 
-const sidebarItems = [
-  { label: "Panel", icon: "dashboard", href: "/admin" },
-  { label: "Registros de Pacientes", icon: "folder_shared", href: "/admin/patient-records" },
-  { label: "Aprobaciones de Doctores", icon: "verified_user", href: "/admin/doctor-approvals" },
-  { label: "Gestión de Usuarios", icon: "group", href: "/admin/user-management", active: true },
-  { label: "Libro de Tokens", icon: "payments", href: "/admin/token-ledger" },
-]
-
-const bottomNavItems = [
-  { label: "Inicio", icon: "home", href: "/admin" },
-  { label: "Usuarios", icon: "group", href: "/admin/user-management", active: true },
-  { label: "Tokens", icon: "payments", href: "/admin/token-ledger" },
-  { label: "Perfil", icon: "person", href: "/admin" },
-]
-
 type Role = "Paciente" | "Doctor" | "Administrador"
 type Status = "Activo" | "Suspendido" | "Pendiente"
 type FilterTab = "Todos" | "Pacientes" | "Doctores" | "Administradores"
@@ -120,6 +105,8 @@ export default function UserManagementPage() {
   }
 
   async function handleToggleStatus(id: string) {
+    const target = users.find((u) => u.id === id)
+    if (target?.status === "Activo" && !window.confirm(`¿Suspender a ${target.name}?`)) return
     setToggling(id)
     try {
       const res = await fetch("/api/admin/users", {
@@ -148,12 +135,12 @@ export default function UserManagementPage() {
   const statsCards = [
     { label: "Total", value: String(users.length), icon: "group", color: "bg-primary-fixed/30", iconColor: "text-primary" },
     { label: "Pacientes", value: String(filterCounts.Pacientes), icon: "personal_injury", color: "bg-tertiary-fixed/30", iconColor: "text-tertiary" },
-    { label: "Doctores", value: String(filterCounts.Doctores), icon: "stethoscopy", color: "bg-primary-fixed/30", iconColor: "text-primary" },
+    { label: "Doctores", value: String(filterCounts.Doctores), icon: "stethoscope", color: "bg-primary-fixed/30", iconColor: "text-primary" },
     { label: "Admins", value: String(filterCounts.Administradores), icon: "admin_panel_settings", color: "bg-secondary-container", iconColor: "text-secondary" },
   ]
 
   return (
-    <AdminLayout title="Panel de Administración" subtitle="Control de Sistemas de Salud" sidebarItems={sidebarItems} bottomNavItems={bottomNavItems}>
+    <AdminLayout>
       <div className="pt-6 pb-6">
         <h1 className="text-2xl md:text-3xl font-bold font-headline text-on-surface">Gestión de Usuarios</h1>
         <p className="text-on-surface-variant mt-1 text-sm md:text-base">Administra roles, permisos y acceso de todos los usuarios de la plataforma.</p>
@@ -162,7 +149,7 @@ export default function UserManagementPage() {
       <div className="flex flex-wrap gap-2 mb-6">
         {filterTabs.map((tab) => (
           <button key={tab} onClick={() => setActiveFilter(tab)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold font-label transition-all duration-200 ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold font-label transition duration-200 ${
               activeFilter === tab
                 ? "bg-primary text-on-primary shadow-sm"
                 : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
@@ -178,7 +165,7 @@ export default function UserManagementPage() {
           <div key={stat.label} className="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
             <div className="flex items-center gap-3 mb-3">
               <div className={`w-10 h-10 rounded-xl ${stat.color} flex items-center justify-center`}>
-                <span className={`material-symbols-outlined ${stat.iconColor}`}>{stat.icon}</span>
+                <span aria-hidden className={`material-symbols-outlined ${stat.iconColor}`}>{stat.icon}</span>
               </div>
             </div>
             <p className="text-xl md:text-2xl font-bold font-headline text-on-surface">{stat.value}</p>
@@ -191,7 +178,7 @@ export default function UserManagementPage() {
         <ListSkeleton count={5} />
       ) : error ? (
         <div className="rounded-2xl border border-error/30 bg-error-container p-8 text-center">
-          <span className="material-symbols-outlined text-4xl text-error">cloud_off</span>
+          <span aria-hidden className="material-symbols-outlined text-4xl text-error">cloud_off</span>
           <p className="mt-2 text-sm text-on-error-container">{error}</p>
           <button type="button" onClick={retryLoading} className="mt-4 rounded-xl bg-error px-4 py-2 text-sm font-semibold text-on-error">Reintentar</button>
         </div>
@@ -233,9 +220,6 @@ export default function UserManagementPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-end gap-2">
-                            <button className="p-2 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface-variant hover:text-primary" title="Editar permisos">
-                              <span className="material-symbols-outlined text-lg">manage_accounts</span>
-                            </button>
                             {user.status !== "Pendiente" && (
                               <button onClick={() => handleToggleStatus(user.id)} disabled={toggling === user.id}
                                 className={`p-2 rounded-xl transition-colors disabled:opacity-50 ${
@@ -244,8 +228,9 @@ export default function UserManagementPage() {
                                     : "hover:bg-tertiary-fixed/30 text-on-surface-variant hover:text-tertiary"
                                 }`}
                                 title={user.status === "Activo" ? "Suspender" : "Activar"}
+                                aria-label={user.status === "Activo" ? "Suspender" : "Activar"}
                               >
-                                <span className="material-symbols-outlined text-lg">{toggling === user.id ? "hourglass" : user.status === "Activo" ? "block" : "check_circle"}</span>
+                                <span aria-hidden className="material-symbols-outlined text-lg">{toggling === user.id ? "hourglass" : user.status === "Activo" ? "block" : "check_circle"}</span>
                               </button>
                             )}
                           </div>
@@ -273,16 +258,14 @@ export default function UserManagementPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <button className="p-2 rounded-xl hover:bg-surface-container-low transition-colors text-on-surface-variant">
-                        <span className="material-symbols-outlined">manage_accounts</span>
-                      </button>
                       {user.status !== "Pendiente" && (
                         <button onClick={() => handleToggleStatus(user.id)} disabled={toggling === user.id}
+                          aria-label={user.status === "Activo" ? "Suspender" : "Activar"}
                           className={`p-2 rounded-xl transition-colors disabled:opacity-50 ${
                             user.status === "Activo" ? "hover:bg-error-container hover:text-error" : "hover:bg-tertiary-fixed/30 hover:text-tertiary"
                           } text-on-surface-variant`}
                         >
-                          <span className="material-symbols-outlined">{toggling === user.id ? "hourglass" : user.status === "Activo" ? "block" : "check_circle"}</span>
+                          <span aria-hidden className="material-symbols-outlined">{toggling === user.id ? "hourglass" : user.status === "Activo" ? "block" : "check_circle"}</span>
                         </button>
                       )}
                     </div>

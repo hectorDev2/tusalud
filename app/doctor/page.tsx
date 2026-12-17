@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { PulseLine } from "@/components/pulse-line"
 import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { ListSkeleton } from "@/components/skeleton"
@@ -28,13 +28,13 @@ function getInitials(name: string): string {
 }
 
 export default function DoctorDashboard() {
-  const pathname = usePathname()
   const { user } = useSession()
   const { toast } = useToast()
 
   const [consultations, setConsultations] = useState<Consultation[]>([])
   const [loadingConsultations, setLoadingConsultations] = useState(true)
   const [available, setAvailable] = useState(false)
+  const [rating, setRating] = useState<number | null>(null)
   const [togglingAvailability, setTogglingAvailability] = useState(false)
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -43,6 +43,13 @@ export default function DoctorDashboard() {
     fetch("/api/doctor/availability")
       .then((r) => r.json())
       .then((json) => { if (json.ok) setAvailable(json.data.available) })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    fetch("/api/doctor/profile")
+      .then((r) => r.json())
+      .then((json) => { if (json.ok) setRating(json.data.profile.rating) })
       .catch(() => {})
   }, [])
 
@@ -103,31 +110,32 @@ export default function DoctorDashboard() {
     (c) => c.status === "in_progress" || c.status === "assigned" || c.status === "pending"
   )
 
-  const doctorName = user?.name?.split(" ")[0] ?? "Doctor"
+  const doctorName = user?.name?.replace(/^dra?\.?\s+/i, "").split(" ")[0] ?? ""
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-dvh bg-background pb-32">
       <TopAppBar showProfile role="doctor" />
 
       <main className="max-w-lg mx-auto px-4 pt-28">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold font-headline text-on-surface tracking-tight">
-            Bienvenido, Dr. {doctorName}
+        <div className="brand-panel relative mb-6 overflow-hidden rounded-3xl p-6 pt-20 text-white shadow-[0_20px_48px_-16px_rgba(6,43,63,0.6)]">
+          <PulseLine className="absolute inset-x-0 top-4 h-16 w-full text-white/25" />
+          <h1 className="text-3xl font-extrabold font-headline tracking-tight">
+            Bienvenido{doctorName && `, Dr. ${doctorName}`}
           </h1>
-          <p className="text-on-surface-variant text-sm mt-1">
+          <p className="text-white/85 text-sm mt-1">
             {activeConsultations.length > 0
-              ? `Tenés ${activeConsultations.length} consulta${activeConsultations.length > 1 ? "s" : ""} activa${activeConsultations.length > 1 ? "s" : ""}`
+              ? `Tienes ${activeConsultations.length} consulta${activeConsultations.length > 1 ? "s" : ""} activa${activeConsultations.length > 1 ? "s" : ""}`
               : "Sin consultas activas por ahora"}
           </p>
         </div>
 
         {/* Availability toggle */}
-        <div className="flex items-center gap-3 mb-8 bg-surface-container-lowest rounded-2xl px-5 py-4 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
-          <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-3 mb-8 bg-surface-container-lowest rounded-2xl px-5 py-4 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
+          <div className="flex-1 min-w-40">
             <p className="text-sm font-semibold text-on-surface">Disponibilidad</p>
             <p className="text-xs text-on-surface-variant mt-0.5">
               {available
-                ? "Los pacientes pueden asignarse a vos"
+                ? "Los pacientes pueden asignarse contigo"
                 : "No recibirás consultas nuevas"}
             </p>
           </div>
@@ -136,15 +144,15 @@ export default function DoctorDashboard() {
             <button
               onClick={() => !available && toggleAvailability(true)}
               disabled={togglingAvailability}
-              className={`px-5 py-2.5 text-sm font-semibold transition-all ${
+              className={`px-5 py-2.5 text-sm font-semibold transition ${
                 available
-                  ? "bg-tertiary text-white"
+                  ? "bg-tertiary text-on-tertiary"
                   : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
               } disabled:opacity-60`}
             >
               {available && (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                   Disponible
                 </span>
               )}
@@ -153,7 +161,7 @@ export default function DoctorDashboard() {
             <button
               onClick={() => available && toggleAvailability(false)}
               disabled={togglingAvailability}
-              className={`px-5 py-2.5 text-sm font-semibold transition-all ${
+              className={`px-5 py-2.5 text-sm font-semibold transition ${
                 !available
                   ? "bg-surface-container-high text-on-surface"
                   : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
@@ -168,7 +176,7 @@ export default function DoctorDashboard() {
         <div className="grid grid-cols-2 gap-4 mb-8">
           <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
             <div className="flex items-center justify-between mb-3">
-              <span className="material-symbols-outlined text-primary">event_available</span>
+              <span aria-hidden className="material-symbols-outlined text-primary">event_available</span>
               <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${available ? "text-tertiary bg-tertiary-fixed/30" : "text-on-surface-variant bg-surface-container-high"}`}>
                 {available ? "En vivo" : "Pausado"}
               </span>
@@ -180,13 +188,9 @@ export default function DoctorDashboard() {
           </div>
           <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
             <div className="flex items-center justify-between mb-3">
-              <span className="material-symbols-outlined text-tertiary">star</span>
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-                <span className="text-xs text-tertiary font-medium">Rating</span>
-              </span>
+              <span aria-hidden className="material-symbols-outlined text-tertiary">star</span>
             </div>
-            <p className="text-3xl font-bold font-headline text-on-surface tracking-tight">4.9</p>
+            <p className="text-3xl font-bold font-headline text-on-surface tracking-tight">{rating?.toFixed(1) ?? "—"}</p>
             <p className="text-xs text-on-surface-variant mt-1">Calificación promedio</p>
           </div>
         </div>
@@ -195,7 +199,7 @@ export default function DoctorDashboard() {
         <section className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold font-headline text-on-surface">Consultas activas</h2>
-            <Link href="/doctor/consultations" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/doctor/consultations" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
               Ver todas
             </Link>
           </div>
@@ -224,7 +228,7 @@ export default function DoctorDashboard() {
                         {c.patient?.name || "Paciente"}
                       </p>
                       <p className="text-xs text-on-surface-variant line-clamp-1">{c.reason}</p>
-                      <span className={`text-[10px] font-semibold mt-0.5 inline-block px-2 py-0.5 rounded-full ${
+                      <span className={`text-xs font-semibold mt-0.5 inline-block px-2 py-0.5 rounded-full ${
                         c.status === "assigned"
                           ? "bg-primary-fixed/20 text-primary"
                           : c.status === "in_progress"
@@ -235,7 +239,7 @@ export default function DoctorDashboard() {
                       </span>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">
+                  <span aria-hidden className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">
                     chevron_right
                   </span>
                 </Link>
@@ -243,7 +247,7 @@ export default function DoctorDashboard() {
             </div>
           ) : (
             <div className="text-center py-12 bg-surface-container-lowest rounded-2xl">
-              <span className="material-symbols-outlined text-4xl text-on-surface-variant/30">event_busy</span>
+              <span aria-hidden className="material-symbols-outlined text-4xl text-on-surface-variant/30">event_busy</span>
               <p className="mt-3 text-sm text-on-surface-variant">
                 {available ? "Esperando consultas..." : "Marcate como disponible para recibir consultas"}
               </p>
@@ -252,14 +256,7 @@ export default function DoctorDashboard() {
         </section>
       </main>
 
-      <BottomNavBar
-        items={[
-          { label: "Inicio", icon: "home", href: "/doctor", active: pathname === "/doctor" },
-          { label: "Consultas", icon: "group", href: "/doctor/consultations", active: false },
-          { label: "Agenda", icon: "calendar_month", href: "/doctor/agenda", active: false },
-          { label: "Perfil", icon: "person", href: "/doctor/profile", active: false },
-        ]}
-      />
+      <BottomNavBar role="doctor" />
     </div>
   )
 }

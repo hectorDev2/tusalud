@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response
   const { supabase, user } = auth.auth
 
-  const { data: consultations } = await supabase
+  const { data: consultations, error } = await supabase
     .from("consultations")
     .select(`
       id, status, reason, severity, intake, created_at, assigned_at, closed_at,
@@ -15,6 +15,8 @@ export async function GET(request: NextRequest) {
     `)
     .eq("patient_id", user.id)
     .order("created_at", { ascending: false })
+
+  if (error) return Response.json(err("No se pudieron cargar tus consultas"), { status: 500 })
 
   return Response.json(ok({ consultations: consultations ?? [] }))
 }
@@ -24,11 +26,15 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) return auth.response
   const { supabase, user } = auth.auth
 
-  const body = await request.json()
+  const body = await request.json().catch(() => ({}))
   const { reason, severity = "low", specialty } = body
 
-  if (!reason?.trim()) {
+  if (typeof reason !== "string" || !reason.trim()) {
     return Response.json(err("El motivo de la consulta es requerido"), { status: 400 })
+  }
+
+  if (!["low", "medium", "high"].includes(severity)) {
+    return Response.json(err("La gravedad no es válida"), { status: 400 })
   }
 
   const intake = {
@@ -49,11 +55,12 @@ export async function POST(request: NextRequest) {
   if (error) {
     if (error.message.includes("SIN_TOKENS")) {
       return Response.json(
-        err("No tenés tokens disponibles. Esperá la asignación semanal o comprá más tokens."),
+        err("No tienes tokens disponibles. Espera la asignación semanal o compra más tokens."),
         { status: 422 }
       )
     }
-    return Response.json(err(error.message), { status: 500 })
+    console.error("start_consultation", error)
+    return Response.json(err("No se pudo crear la consulta"), { status: 500 })
   }
 
   // Fetch the created consultation to return to the client

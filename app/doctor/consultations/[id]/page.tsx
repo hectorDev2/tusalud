@@ -1,12 +1,14 @@
 "use client"
 
 import { use, useState, useEffect, useRef } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { useChat } from "@/lib/use-chat"
 import { useSession } from "@/lib/use-session"
+import { medicationLabel } from "@/lib/medication"
 import { useToast } from "@/components/toast"
+import { useDialog } from "@/lib/use-dialog"
 
 interface PatientData {
   id: string
@@ -16,7 +18,7 @@ interface PatientData {
   age: number
   gender: string
   allergies: string[]
-  medications: string[]
+  medications: (string | { name: string; dose?: string; frequency?: string })[]
   bloodPressure: string
   heartRate: number
   bloodType: string
@@ -42,7 +44,6 @@ export default function ConsultationPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = use(params)
-  const pathname = usePathname()
   const router = useRouter()
   const { user } = useSession()
   const { toast } = useToast()
@@ -61,6 +62,8 @@ export default function ConsultationPage({
   const [summary, setSummary] = useState("")
   const [escalate, setEscalate] = useState(false)
   const [closing, setClosing] = useState(false)
+
+  const dialogRef = useDialog(closeModalOpen, () => { if (!closing) setCloseModalOpen(false) })
 
   useEffect(() => {
     let cancelled = false
@@ -135,7 +138,9 @@ export default function ConsultationPage({
   }, [id, retryCount])
 
   useEffect(() => {
-    chatEnd.current?.scrollIntoView({ behavior: "smooth" })
+    // Solo desplaza la caja del chat, no la página entera.
+    const box = chatEnd.current?.parentElement
+    box?.scrollTo({ top: box.scrollHeight, behavior: "smooth" })
   }, [messages])
 
   async function handleSend(e: React.FormEvent) {
@@ -143,6 +148,7 @@ export default function ConsultationPage({
     if (!input.trim() || sending) return
     const sent = await sendMessage(input)
     if (sent) setInput("")
+    else toast("No se pudo enviar el mensaje", "error")
     inputRef.current?.focus()
   }
 
@@ -176,7 +182,7 @@ export default function ConsultationPage({
   const isClosed = consultation?.status === "closed" || consultation?.status === "completed"
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-dvh bg-background pb-32">
       <TopAppBar showProfile role="doctor" />
 
       <div className="max-w-lg mx-auto px-4 pt-28 pb-4">
@@ -212,7 +218,7 @@ export default function ConsultationPage({
                   onClick={() => setCloseModalOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-error-container text-error text-xs font-semibold hover:bg-error hover:text-on-error transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span aria-hidden className="material-symbols-outlined text-[16px]">check_circle</span>
                   Cerrar consulta
                 </button>
               )}
@@ -221,11 +227,11 @@ export default function ConsultationPage({
             {/* Closure summary banner (if closed) */}
             {isClosed && consultation?.closure_summary && (
               <div className="mb-4 bg-surface-container-low rounded-2xl p-4 border border-outline-variant/20">
-                <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Resumen clínico</p>
+                <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-1">Resumen clínico</p>
                 <p className="text-sm text-on-surface">{consultation.closure_summary}</p>
                 {consultation.requires_formal_consultation && (
                   <div className="mt-2 flex items-center gap-1.5 text-xs text-primary font-semibold">
-                    <span className="material-symbols-outlined text-[14px]">video_call</span>
+                    <span aria-hidden className="material-symbols-outlined text-[14px]">video_call</span>
                     Requiere consulta formal
                   </div>
                 )}
@@ -254,7 +260,7 @@ export default function ConsultationPage({
                 </div>
               </div>
 
-              <div className="h-[400px] overflow-y-auto p-5 space-y-4 no-scrollbar bg-surface-container-low/30">
+              <div className="h-[calc(100dvh-30rem)] min-h-56 overflow-y-auto p-5 space-y-4 no-scrollbar bg-surface-container-low/30">
                 {loading ? (
                   <div className="flex items-center justify-center h-full">
                     <div className="animate-pulse flex flex-col items-center gap-3">
@@ -265,9 +271,9 @@ export default function ConsultationPage({
                 ) : messages.length === 0 ? (
                   <div className="flex items-center justify-center h-full">
                     <div className="text-center">
-                      <span className="material-symbols-outlined text-4xl text-on-surface-variant/30">chat</span>
+                      <span aria-hidden className="material-symbols-outlined text-4xl text-on-surface-variant/30">chat</span>
                       <p className="mt-2 text-sm text-on-surface-variant">
-                        No hay mensajes todavía. Enviá el primer mensaje para iniciar la consulta.
+                        No hay mensajes todavía. Envía el primer mensaje para iniciar la consulta.
                       </p>
                     </div>
                   </div>
@@ -284,7 +290,7 @@ export default function ConsultationPage({
                           }`}
                         >
                           <p className="text-sm">{msg.content}</p>
-                          <p className={`text-[10px] mt-1 ${isMe ? "text-white/60" : "text-on-surface-variant/60"}`}>
+                          <p className={`text-xs mt-1 ${isMe ? "text-white/60" : "text-on-surface-variant"}`}>
                             {new Date(msg.created_at).toLocaleTimeString("es-AR", {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -299,24 +305,23 @@ export default function ConsultationPage({
               </div>
 
               <form onSubmit={handleSend} className="flex items-center gap-3 px-5 py-4 border-t border-outline-variant/30 bg-surface-container-lowest">
-                <button type="button" className="text-on-surface-variant hover:text-primary transition-colors shrink-0">
-                  <span className="material-symbols-outlined">attach_file</span>
-                </button>
                 <input
                   ref={inputRef}
+                  aria-label="Mensaje"
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={isClosed ? "Consulta cerrada" : "Escribí tu mensaje..."}
+                  placeholder={isClosed ? "Consulta cerrada" : "Escribe tu mensaje..."}
                   disabled={sending || isClosed}
                   className="flex-1 bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-on-surface-variant/50 disabled:opacity-50"
                 />
                 <button
                   type="submit"
+                  aria-label="Enviar mensaje"
                   disabled={!input.trim() || sending || isClosed}
                   className="w-10 h-10 rounded-xl primary-gradient flex items-center justify-center text-white hover:scale-105 active:scale-95 transition-transform disabled:opacity-40 disabled:hover:scale-100 shrink-0"
                 >
-                  <span className="material-symbols-outlined text-[20px]">
+                  <span aria-hidden className="material-symbols-outlined text-[20px]">
                     {sending ? "hourglass" : "send"}
                   </span>
                 </button>
@@ -330,7 +335,6 @@ export default function ConsultationPage({
               <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm font-bold font-headline text-on-surface">Información del paciente</h3>
-                  <span className="text-[10px] font-bold text-tertiary bg-tertiary-fixed/30 px-2 py-0.5 rounded-full">Verificado</span>
                 </div>
 
                 <div className="flex items-center gap-3 mb-5">
@@ -346,34 +350,34 @@ export default function ConsultationPage({
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-on-surface">{patient.name}</p>
-                    <p className="text-xs text-on-surface-variant">{patient.age} años &middot; {patient.gender}</p>
+                    <p className="text-xs text-on-surface-variant">{[patient.age ? `${patient.age} años` : "", patient.gender].filter(Boolean).join(" · ") || "Sin datos"}</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Alergias</p>
+                    <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Alergias</p>
                     <div className="flex flex-wrap gap-2">
                       {patient.allergies.length > 0 ? patient.allergies.map((a) => (
-                        <span key={a} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-error-container text-error">{a}</span>
-                      )) : <span className="text-xs text-on-surface-variant/70">Sin alergias registradas</span>}
+                        <span key={a} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-error-container text-error">{a}</span>
+                      )) : <span className="text-xs text-on-surface-variant">Sin alergias registradas</span>}
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Medicación activa</p>
+                    <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Medicación activa</p>
                     <div className="space-y-2">
                       {patient.medications.length > 0 ? patient.medications.map((m) => (
-                        <div key={String(m)} className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[16px] text-primary">medication</span>
-                          <span className="text-xs text-on-surface">{String(m)}</span>
+                        <div key={medicationLabel(m)} className="flex items-center gap-2">
+                          <span aria-hidden className="material-symbols-outlined text-[16px] text-primary">medication</span>
+                          <span className="text-xs text-on-surface">{medicationLabel(m)}</span>
                         </div>
-                      )) : <span className="text-xs text-on-surface-variant/70">Sin medicación activa</span>}
+                      )) : <span className="text-xs text-on-surface-variant">Sin medicación activa</span>}
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Signos vitales</p>
+                    <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Signos vitales</p>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-surface-container-low rounded-xl p-3 text-center">
                         <p className="text-xs text-on-surface-variant">Presión arterial</p>
@@ -381,7 +385,7 @@ export default function ConsultationPage({
                       </div>
                       <div className="bg-surface-container-low rounded-xl p-3 text-center">
                         <p className="text-xs text-on-surface-variant">Frec. cardíaca</p>
-                        <p className="text-lg font-bold font-headline text-on-surface">{patient.heartRate} <span className="text-xs font-normal text-on-surface-variant">lpm</span></p>
+                        <p className="text-lg font-bold font-headline text-on-surface">{patient.heartRate || "-"} <span className="text-xs font-normal text-on-surface-variant">lpm</span></p>
                       </div>
                     </div>
                   </div>
@@ -390,15 +394,15 @@ export default function ConsultationPage({
 
               {patient.emergencyContact?.name && (
                 <div className="bg-surface-container-lowest rounded-xl p-4 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
-                  <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mb-3">Contacto de emergencia</p>
+                  <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-3">Contacto de emergencia</p>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[20px] text-tertiary">emergency</span>
+                      <span aria-hidden className="material-symbols-outlined text-[20px] text-tertiary">emergency</span>
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-on-surface truncate">{patient.emergencyContact.name}</p>
                       <p className="text-xs text-on-surface-variant">{patient.emergencyContact.phone}</p>
-                      <p className="text-[11px] text-on-surface-variant/70">{patient.emergencyContact.relation}</p>
+                      <p className="text-xs text-on-surface-variant">{patient.emergencyContact.relation}</p>
                     </div>
                   </div>
                 </div>
@@ -408,34 +412,28 @@ export default function ConsultationPage({
         </div>
       </div>
 
-      <BottomNavBar
-        items={[
-          { label: "Inicio", icon: "home", href: "/doctor", active: false },
-          { label: "Consultas", icon: "group", href: "/doctor/consultations", active: pathname.startsWith("/doctor/consultations") },
-          { label: "Agenda", icon: "calendar_month", href: "/doctor/agenda", active: false },
-          { label: "Perfil", icon: "person", href: "/doctor/profile", active: false },
-        ]}
-      />
+      <BottomNavBar role="doctor" />
 
       {/* Close consultation modal */}
       {closeModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6">
           <div className="absolute inset-0 bg-[#1a1d21]/60 backdrop-blur-md" onClick={() => !closing && setCloseModalOpen(false)} />
 
-          <div className="relative w-full md:max-w-lg bg-surface-container-lowest rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden">
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Cerrar consulta" className="relative w-full md:max-w-lg bg-surface-container-lowest rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden">
             <div className="px-6 pt-6 pb-4 border-b border-outline-variant/10">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline text-xl font-bold text-on-surface">Cerrar consulta</h2>
                 <button
+                  aria-label="Cerrar"
                   onClick={() => setCloseModalOpen(false)}
                   disabled={closing}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors disabled:opacity-40"
                 >
-                  <span className="material-symbols-outlined text-on-surface-variant">close</span>
+                  <span aria-hidden className="material-symbols-outlined text-on-surface-variant">close</span>
                 </button>
               </div>
               <p className="font-body text-sm text-on-surface-variant mt-1">
-                Dejá un resumen clínico para el paciente. Esta acción no se puede deshacer.
+                Deja un resumen clínico para el paciente. Esta acción no se puede deshacer.
               </p>
             </div>
 
@@ -445,24 +443,19 @@ export default function ConsultationPage({
                   Resumen clínico <span className="text-error">*</span>
                 </label>
                 <textarea
+                  aria-label="Resumen clínico"
+                  required
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Describí el diagnóstico presuntivo, indicaciones y próximos pasos para el paciente..."
+                  placeholder="Describe el diagnóstico presuntivo, indicaciones y próximos pasos para el paciente..."
                   rows={5}
-                  className="mt-2 w-full bg-surface-container-low border-none rounded-2xl p-4 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-on-surface-variant/50 resize-none"
+                  className="mt-2 w-full bg-surface-container-low border-none rounded-2xl p-4 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 transition placeholder:text-on-surface-variant/50 resize-none"
                 />
-                <p className="text-[11px] text-on-surface-variant mt-1 text-right">{summary.length} caracteres</p>
+                <p className="text-xs text-on-surface-variant mt-1 text-right">{summary.length} caracteres</p>
               </div>
 
               <label className="flex items-center gap-3 cursor-pointer select-none">
-                <div
-                  onClick={() => setEscalate((v) => !v)}
-                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
-                    escalate ? "bg-primary border-primary" : "border-outline-variant"
-                  }`}
-                >
-                  {escalate && <span className="material-symbols-outlined text-white text-[14px]">check</span>}
-                </div>
+                <input type="checkbox" checked={escalate} onChange={(e) => setEscalate(e.target.checked)} className="w-5 h-5 accent-primary" />
                 <div>
                   <p className="text-sm font-semibold text-on-surface">Requiere consulta formal</p>
                   <p className="text-xs text-on-surface-variant">El caso amerita una videollamada o consulta presencial</p>
@@ -470,7 +463,7 @@ export default function ConsultationPage({
               </label>
 
               <div className="bg-error-container/40 rounded-2xl p-4 flex items-start gap-3">
-                <span className="material-symbols-outlined text-error text-[18px] mt-0.5">warning</span>
+                <span aria-hidden className="material-symbols-outlined text-error text-[18px] mt-0.5">warning</span>
                 <p className="font-body text-xs text-on-surface-variant">
                   Al cerrar la consulta, el paciente no podrá enviar más mensajes. El resumen quedará visible en su historial.
                 </p>
@@ -480,14 +473,14 @@ export default function ConsultationPage({
                 <button
                   onClick={() => setCloseModalOpen(false)}
                   disabled={closing}
-                  className="flex-1 py-3.5 rounded-2xl border border-outline-variant/30 font-headline font-semibold text-on-surface hover:bg-surface-container-low transition-all disabled:opacity-40"
+                  className="flex-1 py-3.5 rounded-2xl border border-outline-variant/30 font-headline font-semibold text-on-surface hover:bg-surface-container-low transition disabled:opacity-40"
                 >
                   Cancelar
                 </button>
                 <button
                   onClick={handleClose}
                   disabled={!summary.trim() || closing}
-                  className="flex-1 py-3.5 rounded-2xl bg-error text-on-error font-headline font-semibold shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 rounded-2xl bg-error text-on-error font-headline font-semibold shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
                 >
                   {closing ? (
                     <>

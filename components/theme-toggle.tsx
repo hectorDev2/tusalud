@@ -1,34 +1,20 @@
 "use client"
 
-import { useState, useEffect } from "react"
-
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return false
-    const stored = localStorage.getItem("theme")
-    return stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)
-  })
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark)
-  }, [dark])
-
+  // El tema vive en la clase de <html>; el icono lo elige CSS y así no difiere entre servidor y cliente.
   function toggle() {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle("dark", next)
-    localStorage.setItem("theme", next ? "dark" : "light")
+    const dark = document.documentElement.classList.toggle("dark")
+    localStorage.setItem("theme", dark ? "dark" : "light")
   }
 
   return (
     <button
       onClick={toggle}
-      className="relative w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all"
-      aria-label={dark ? "Modo claro" : "Modo oscuro"}
+      className="relative w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition"
+      aria-label="Cambiar entre modo claro y oscuro"
     >
-      <span className="material-symbols-outlined">
-        {dark ? "light_mode" : "dark_mode"}
-      </span>
+      <span aria-hidden className="material-symbols-outlined dark:hidden!">dark_mode</span>
+      <span aria-hidden className="material-symbols-outlined hidden! dark:inline-block!">light_mode</span>
     </button>
   )
 }

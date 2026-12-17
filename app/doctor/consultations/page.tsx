@@ -7,6 +7,7 @@ import { TopAppBar } from "@/components/top-app-bar"
 import { BottomNavBar } from "@/components/bottom-nav-bar"
 import { ListSkeleton } from "@/components/skeleton"
 import type { ApiResponse } from "@/lib/api-types"
+import { consultationStatusConfig } from "@/lib/consultation-status"
 
 interface Consultation {
   id: string
@@ -20,12 +21,6 @@ interface Consultation {
 
 type StatusFilter = "todas" | "en_curso" | "pendiente" | "completadas"
 type ConsultationsResponse = ApiResponse<{ consultations: Consultation[] }>
-
-const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-  in_progress: { label: "En curso", color: "bg-tertiary-fixed/30 text-tertiary", bg: "bg-tertiary-fixed/20" },
-  pending: { label: "Pendiente", color: "bg-surface-container-high text-on-surface-variant", bg: "bg-surface-container-high/50" },
-  completed: { label: "Completada", color: "bg-secondary-container text-on-secondary-container", bg: "bg-secondary-container/50" },
-}
 
 function getInitials(name: string) {
   return name?.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "??"
@@ -113,14 +108,14 @@ export default function DoctorConsultations() {
 
   const filtered = consultations.filter((c) => {
     if (activeFilter === "todas") return true
-    if (activeFilter === "en_curso") return c.status === "in_progress"
+    if (activeFilter === "en_curso") return c.status === "in_progress" || c.status === "assigned"
     if (activeFilter === "pendiente") return c.status === "pending"
-    if (activeFilter === "completadas") return c.status === "completed"
+    if (activeFilter === "completadas") return c.status === "completed" || c.status === "closed"
     return true
   })
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-dvh bg-background pb-32">
       <TopAppBar showProfile role="doctor" />
 
       <main className="max-w-lg mx-auto px-4 pt-28">
@@ -137,7 +132,7 @@ export default function DoctorConsultations() {
             { key: "completadas", label: "Completadas" },
           ].map((f) => (
             <button key={f.key} onClick={() => setActiveFilter(f.key as StatusFilter)}
-              className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition ${
                 activeFilter === f.key ? "bg-primary text-on-primary shadow-sm" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container"
               }`}
             >
@@ -150,7 +145,7 @@ export default function DoctorConsultations() {
           <ListSkeleton count={4} />
         ) : error ? (
           <div className="text-center py-16 bg-surface-container-low rounded-2xl">
-            <span className="material-symbols-outlined text-4xl text-error">cloud_off</span>
+            <span aria-hidden className="material-symbols-outlined text-4xl text-error">cloud_off</span>
             <p className="mt-3 text-sm text-on-surface-variant">{error}</p>
             <button
               type="button"
@@ -163,7 +158,7 @@ export default function DoctorConsultations() {
         ) : filtered.length > 0 ? (
           <div className="space-y-3">
             {filtered.map((c) => {
-              const cfg = statusConfig[c.status] || statusConfig.pending
+              const cfg = consultationStatusConfig(c.status)
               const cardContent = (
                 <>
                   <div className="flex items-center gap-3">
@@ -173,7 +168,7 @@ export default function DoctorConsultations() {
                     <div>
                       <p className="text-sm font-semibold text-on-surface group-hover:text-primary transition-colors">{c.patient?.name || "Paciente"}</p>
                       <p className="text-xs text-on-surface-variant">{c.reason || "Sin motivo indicado"}</p>
-                      <p className="text-[10px] text-on-surface-variant/70 mt-0.5">{formatConsultationTime(c)}</p>
+                      <p className="text-xs text-on-surface-variant mt-0.5">{formatConsultationTime(c)}</p>
                     </div>
                   </div>
                   {c.status === "pending" ? (
@@ -181,12 +176,12 @@ export default function DoctorConsultations() {
                       type="button"
                       onClick={() => claimConsultation(c.id)}
                       disabled={claimingId !== null}
-                      className="shrink-0 rounded-xl bg-primary px-3 py-2 text-[11px] font-semibold text-on-primary transition-opacity disabled:cursor-wait disabled:opacity-60"
+                      className="shrink-0 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-on-primary transition-opacity disabled:cursor-wait disabled:opacity-60"
                     >
                       {claimingId === c.id ? "Reclamando..." : "Reclamar"}
                     </button>
                   ) : (
-                    <span className={`text-[10px] font-semibold px-2 py-1 rounded-lg ${cfg.color}`}>{cfg.label}</span>
+                    <span className={`text-xs font-semibold px-2 py-1 rounded-lg ${cfg.className}`}>{cfg.label}</span>
                   )}
                 </>
               )
@@ -208,22 +203,15 @@ export default function DoctorConsultations() {
           </div>
         ) : (
           <div className="text-center py-16 bg-surface-container-low rounded-2xl">
-            <span className="material-symbols-outlined text-4xl text-on-surface-variant/30">group_off</span>
+            <span aria-hidden className="material-symbols-outlined text-4xl text-on-surface-variant/30">group_off</span>
             <p className="mt-3 text-sm text-on-surface-variant">
-              {activeFilter === "todas" ? "No tenés consultas asignadas" : `No hay consultas ${activeFilter.replace("_", " ")}`}
+              {activeFilter === "todas" ? "No tienes consultas asignadas" : "No hay consultas en este filtro"}
             </p>
           </div>
         )}
       </main>
 
-      <BottomNavBar
-        items={[
-          { label: "Inicio", icon: "home", href: "/doctor", active: false },
-          { label: "Consultas", icon: "group", href: "/doctor/consultations", active: true },
-          { label: "Agenda", icon: "calendar_month", href: "/doctor/agenda", active: false },
-          { label: "Perfil", icon: "person", href: "/doctor/profile", active: false },
-        ]}
-      />
+      <BottomNavBar role="doctor" />
     </div>
   )
 }

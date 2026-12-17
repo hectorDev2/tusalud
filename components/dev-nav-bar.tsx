@@ -27,7 +27,7 @@ export function DevNavBar() {
     <>
       <button
         onClick={() => setVisible((v) => !v)}
-        className="fixed top-[72px] right-4 z-50 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-yellow-300 bg-gray-900/80 backdrop-blur rounded-full border border-yellow-500/30 hover:bg-gray-800 hover:border-yellow-400/50 transition-all"
+        className="fixed top-[72px] right-4 z-50 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-yellow-300 bg-gray-900/80 backdrop-blur rounded-full border border-yellow-500/30 hover:bg-gray-800 hover:border-yellow-400/50 transition"
       >
         {visible ? "✕" : "Debug"}
       </button>
@@ -42,7 +42,7 @@ export function DevNavBar() {
                   key={route.href}
                   href={route.href}
                   onClick={() => setVisible(false)}
-                  className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-all ${
+                  className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition ${
                     isActive
                       ? "bg-yellow-400/20 text-yellow-300 border border-yellow-400/30"
                       : "text-gray-300 hover:text-white hover:bg-surface-container-lowest/10 border border-transparent"

@@ -1,353 +1,181 @@
 import Link from "next/link"
+import { PulseLine } from "@/components/pulse-line"
+import { HeartScene } from "@/components/heart-scene"
 
-const navLinks = [
-  { href: "/login", label: "Iniciar sesión" },
-  { href: "/signup", label: "Regístrate gratis", primary: true },
+const primaryButton =
+  "primary-gradient inline-flex min-h-12 items-center justify-center rounded-xl px-7 font-semibold text-white transition-transform hover:-translate-y-0.5 active:translate-y-0"
+const container = "mx-auto w-full max-w-6xl px-6 md:px-10"
+
+const faqs = [
+  ["¿Sirve para emergencias?", "No. Ante una urgencia llama al servicio de emergencias de tu zona."],
+  ["¿Qué pasa si no hay médicos disponibles?", "Tu consulta queda en espera hasta que un médico la tome."],
+  ["¿Cuánto cuesta?", "Cada consulta usa 1 token y recibes 3 gratis por semana. Los que no uses se acumulan."],
+  ["¿Quién puede ver mi historial?", "Tú, los médicos que tengan una consulta asignada contigo y el equipo de administración."],
 ]
 
-const platformLinks = [
-  { href: "#", label: "Encontrá un Doctor" },
-  { href: "#", label: "Consultas" },
-  { href: "#", label: "Tokens" },
-  { href: "#", label: "App Móvil" },
+const chips = [
+  ["forum", "Chat en tiempo real"],
+  ["verified_user", "Médicos aprobados"],
+  ["toll", "3 tokens por semana"],
 ]
 
-const supportLinks = [
-  { href: "#", label: "Centro de Ayuda" },
-  { href: "#", label: "Seguridad y Privacidad" },
-  { href: "#", label: "Estado" },
-  { href: "#", label: "Contacto" },
+const steps = [
+  ["Cuenta qué te pasa", "Escribes el motivo y eliges qué tan urgente lo sientes. Cada consulta usa 1 token."],
+  ["Se asigna un médico", "Si hay uno disponible, se asigna en el momento. Si no, tu consulta queda en espera."],
+  ["Conversa por chat", "Los mensajes llegan en tiempo real. Al cerrar, el médico deja un resumen que puedes volver a leer."],
 ]
 
-const legalLinks = [
-  { href: "#", label: "Política de Privacidad" },
-  { href: "#", label: "Términos de Servicio" },
-  { href: "#", label: "Aviso HIPAA" },
+const guarantees = [
+  ["verified_user", "Médicos aprobados", "Nuestro equipo revisa cada solicitud antes de que un médico pueda atender."],
+  ["clinical_notes", "Tu historial a mano", "Registras alergias, medicación y condiciones para que el médico las vea durante la consulta."],
+  ["lock", "Acceso restringido", "La conexión va cifrada y cada persona ve solo lo que corresponde a su rol."],
 ]
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Decorative blurs */}
-      <div className="pointer-events-none absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-primary/5 blur-[120px]" />
-      <div className="pointer-events-none absolute top-1/3 -left-60 h-[400px] w-[400px] rounded-full bg-tertiary/5 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-primary-fixed/10 blur-[80px]" />
+    <div className="min-h-dvh">
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-2">
+        Saltar al contenido
+      </a>
 
-      {/* Nav */}
-      <header className="relative z-10 flex items-center justify-between px-6 py-5 md:px-12 lg:px-24">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-2xl">
-            medical_services
-          </span>
-          <span className="text-xl font-bold text-primary font-headline tracking-tight">
-            TuSalud
-          </span>
+      <header className={`${container} flex items-center justify-between py-4`}>
+        <Link href="/" className="flex min-h-11 items-center gap-2 text-primary">
+          <span aria-hidden className="material-symbols-outlined text-2xl">medical_services</span>
+          <span className="font-headline text-xl font-bold tracking-tight">TuSalud</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) =>
-            link.primary ? (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="primary-gradient text-on-primary px-5 py-2.5 rounded-xl font-semibold shadow-lg shadow-primary/10 hover:scale-[1.02] active:scale-[0.98] transition-all text-sm"
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors"
-              >
-                {link.label}
-              </Link>
-            ),
-          )}
+        <nav className="flex items-center gap-2 sm:gap-4">
+          <Link href="/login" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-on-surface hover:text-primary">
+            Iniciar sesión
+          </Link>
+          <Link href="/signup" className={`${primaryButton} hidden! min-h-11! text-sm sm:inline-flex!`}>
+            Crear cuenta
+          </Link>
         </nav>
       </header>
 
-      <main>
-        {/* Hero */}
-        <section className="relative z-10 px-6 pt-20 pb-16 md:px-12 md:pt-28 lg:px-24 lg:pt-36">
-          <div className="mx-auto max-w-6xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:gap-20">
-              <div className="flex-1">
-                <h1 className="font-headline text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl lg:text-6xl">
-                  Atención clínica{" "}
-                  <span className="text-gradient">reimaginada</span>
-                </h1>
-                <p className="mt-6 max-w-lg text-lg leading-relaxed text-on-surface-variant md:text-xl">
-                  Viví un santuario para tu salud. Telemedicina segura
-                  y centrada en las personas que prioriza tu tranquilidad.
-                </p>
-                <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-                  <Link
-                    href="/signup"
-                    className="primary-gradient text-on-primary px-8 py-4 rounded-2xl font-semibold shadow-xl shadow-primary/15 hover:scale-[1.02] active:scale-[0.98] transition-all text-center text-base"
-                  >
-                    Empezar consulta gratis
-                  </Link>
-                  <Link
-                    href="#features"
-                    className="rounded-2xl border border-outline-variant px-8 py-4 font-semibold text-on-surface-variant hover:bg-surface-container-low hover:border-outline transition-all text-center text-base"
-                  >
-                    Cómo funciona
-                  </Link>
-                </div>
-              </div>
+      <main id="contenido">
+        <div className="mx-auto w-full max-w-7xl px-3 md:px-6">
+        <section className="brand-panel relative overflow-hidden rounded-[2rem] text-white">
+          <PulseLine className="absolute inset-x-0 bottom-6 h-24 w-full text-white/15" />
+          <div className="hero-enter relative grid items-center gap-12 px-6 py-12 md:px-12 lg:min-h-[calc(100dvh-7rem)] lg:grid-cols-[1.15fr_1fr]">
+          <div>
+            <h1 className="font-headline text-4xl font-bold leading-[1.08] tracking-tight text-balance md:text-7xl">
+              Consultas médicas por chat, <span className="text-[#6ff0dc]">estés donde estés</span>
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">
+              Cuentas lo que te pasa y un médico te responde. Tienes 3 tokens gratis por semana.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/signup" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-7 font-bold text-[#005c80] shadow-lg transition-transform hover:-translate-y-0.5">Crear cuenta gratis</Link>
+              <a href="#como-funciona" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/40 px-7 font-semibold hover:bg-white/10">
+                Ver cómo funciona
+              </a>
+            </div>
+            <p className="mt-6 max-w-md text-sm text-white/80">
+              TuSalud no atiende emergencias. Ante una urgencia, llama al servicio de emergencias de tu zona.
+            </p>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {chips.map(([icon, label]) => (
+                <li key={label} className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium">
+                  <span aria-hidden className="material-symbols-outlined text-lg text-[#6ff0dc]">{icon}</span>
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              {/* Decorative floating card */}
-              <div className="mt-16 lg:mt-0 flex-shrink-0">
-                <div className="relative">
-                  <div className="h-72 w-72 rounded-3xl bg-surface-container-lowest shadow-[0_12px_48px_rgba(25,28,30,0.06)] flex flex-col items-center justify-center p-8 md:h-80 md:w-80">
-                    <span className="material-symbols-outlined text-5xl text-primary">
-                      verified
-                    </span>
-                    <p className="mt-4 text-center font-headline text-lg font-semibold text-on-surface">
-                      Confiá en miles
-                    </p>
-                    <p className="mt-1 text-center text-sm text-on-surface-variant">
-                      de pacientes alrededor del mundo
-                    </p>
-                    <div className="mt-6 flex -space-x-2">
-                      {["#00647c", "#00685c", "#007f9d", "#62fae3"].map(
-                        (color, i) => (
-                          <div
-                            key={i}
-                            className="h-8 w-8 rounded-full border-2 border-surface-container-lowest"
-                            style={{ backgroundColor: color }}
-                          />
-                        ),
-                      )}
-                    </div>
-                  </div>
-                  <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-primary/5 blur-2xl" />
-                </div>
+          <div className="min-w-0">
+            <HeartScene className="h-72 w-full md:h-80" />
+          {/* Vista ilustrativa del chat de la app */}
+          <figure aria-label="Ejemplo de una consulta por chat" className="relative -mt-4 mx-auto w-full max-w-sm rounded-[2rem] bg-surface-container-lowest p-5 text-on-surface shadow-[0_40px_80px_-20px_rgba(0,0,0,0.55)] lg:rotate-1">
+            <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed">
+                <span aria-hidden className="material-symbols-outlined">stethoscope</span>
+              </span>
+              <div>
+                <p className="font-semibold">Consulta de ejemplo</p>
+                <p className="text-xs text-on-surface-variant">Medicina general</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Features Bento Grid */}
-        <section
-          id="features"
-          className="relative z-10 px-6 py-20 md:px-12 lg:px-24"
-        >
-          <div className="mx-auto max-w-6xl">
-            <div className="text-center">
-              <h2 className="font-headline text-3xl font-bold md:text-4xl">
-                Todo lo que necesitás para sanar
-              </h2>
-              <p className="mt-4 text-on-surface-variant text-lg max-w-xl mx-auto">
-                Atención compasiva diseñada alrededor de tu vida, no al revés.
+            <div className="space-y-3 py-5 text-sm leading-relaxed">
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-on-primary">
+                Hola, desde ayer me duele la garganta y me cuesta tragar.
+              </p>
+              <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-sm bg-surface-container-low px-4 py-3">
+                Hola. ¿Tuviste fiebre? ¿Eres alérgico a algún medicamento?
+              </p>
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-on-primary">
+                Un poco de fiebre anoche. Soy alérgico a la penicilina.
               </p>
             </div>
-            <div className="mt-14 grid gap-6 md:grid-cols-3">
-              {/* Card 1 */}
-              <div className="rounded-3xl bg-surface-container-lowest p-8 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-fixed/30 text-primary">
-                  <span className="material-symbols-outlined text-2xl">
-                    schedule
-                  </span>
-                </div>
-                <h3 className="mt-6 font-headline text-xl font-bold">
-                  Atención bajo demanda
-                </h3>
-                <p className="mt-3 leading-relaxed text-on-surface-variant">
-                  Conectate con un profesional autorizado en minutos. Sin turnos,
-                  sin salas de espera.
-                </p>
-              </div>
+          </figure>
+          </div>
+          </div>
+        </section>
+        </div>
 
-              {/* Card 2 — highlighted */}
-              <div className="rounded-3xl primary-gradient p-8 shadow-[0_12px_48px_rgba(0,100,124,0.15)] text-on-primary">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-lowest/20 text-on-primary">
-                  <span className="material-symbols-outlined text-2xl">
-                    stethoscope
-                  </span>
-                </div>
-                <h3 className="mt-6 font-headline text-xl font-bold">
-                  Doctores Expertos
-                </h3>
-                <p className="mt-3 leading-relaxed text-on-primary/80">
-                  Médicos certificados de las mejores instituciones, evaluados
-                  por su excelencia.
-                </p>
-              </div>
-
-              {/* Card 3 */}
-              <div className="rounded-3xl bg-surface-container-lowest p-8 shadow-[0_12px_48px_rgba(25,28,30,0.06)]">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-tertiary-fixed/30 text-tertiary">
-                  <span className="material-symbols-outlined text-2xl">
-                    lock
-                  </span>
-                </div>
-                <h3 className="mt-6 font-headline text-xl font-bold">
-                  Seguro y Privado
-                </h3>
-                <p className="mt-3 leading-relaxed text-on-surface-variant">
-                  Cumplimiento HIPAA con encriptación de extremo a extremo. Tus
-                  datos te pertenecen.
-                </p>
-              </div>
-            </div>
+        <section id="como-funciona" className="py-20">
+          <div className={container}>
+            <h2 className="font-headline text-3xl font-bold md:text-4xl">Cómo funciona una consulta</h2>
+            <ol className="mt-10 grid gap-5 md:grid-cols-3">
+              {steps.map(([title, text], index) => (
+                <li key={title} className="rounded-3xl bg-surface-container-lowest p-7">
+                  <span aria-hidden className="brand-panel flex h-12 w-12 items-center justify-center rounded-2xl font-headline text-xl font-bold text-white">{index + 1}</span>
+                  <h3 className="mt-3 font-headline text-xl font-bold">{title}</h3>
+                  <p className="mt-2 text-balance leading-relaxed text-on-surface-variant">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* Token Value Prop */}
-        <section className="relative z-10 px-6 py-20 md:px-12 lg:px-24">
-          <div className="mx-auto max-w-6xl">
-            <div className="rounded-3xl bg-surface-container-low p-12 md:p-16 lg:p-20">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:gap-16">
-                <div className="flex-1">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-fixed/30 text-primary">
-                    <span className="material-symbols-outlined text-2xl">
-                      token
-                    </span>
-                  </div>
-                  <h2 className="mt-6 font-headline text-3xl font-bold md:text-4xl">
-                    El Libro de Tokens Semanal
-                  </h2>
-                  <p className="mt-4 max-w-lg text-lg leading-relaxed text-on-surface-variant">
-                    Recibís <strong className="text-primary">3 tokens gratis</strong>{" "}
-                    cada semana para gastar en consultas, recetas o
-                    derivaciones a especialistas. Usalos o guardalos — tu cuidado,
-                    tu ritmo.
-                  </p>
-                  <ul className="mt-8 space-y-4">
-                    {[
-                      "Sin cargos ocultos, sin facturas sorpresa",
-                      "Acumulá tokens no usados (hasta 12)",
-                      "Compartí tokens con familiares",
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-primary text-sm mt-0.5">
-                          check_circle
-                        </span>
-                        <span className="text-on-surface-variant">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+        <section className={`${container} pb-20`}>
+          <h2 className="font-headline text-3xl font-bold text-balance md:text-4xl">Tu salud y tus datos, cuidados</h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-2">
+            {guarantees.map(([icon, title, text], index) => (
+              <li key={title} className={index === 0 ? "brand-panel flex flex-col justify-end rounded-3xl p-8 text-white md:row-span-2" : "flex gap-4 rounded-3xl bg-surface-container-lowest p-7"}>
+                <span aria-hidden className={`material-symbols-outlined ${index === 0 ? "mb-auto text-7xl! text-[#6ff0dc]" : "text-3xl text-primary"}`}>{icon}</span>
+                <div>
+                  <h3 className={`font-headline font-bold ${index === 0 ? "mt-10 text-2xl" : "text-lg"}`}>{title}</h3>
+                  <p className={`mt-1 text-balance leading-relaxed ${index === 0 ? "text-white/85" : "text-on-surface-variant"}`}>{text}</p>
                 </div>
-                <div className="mt-10 lg:mt-0 flex-shrink-0">
-                  <div className="h-56 w-56 rounded-3xl bg-surface-container-lowest shadow-[0_12px_48px_rgba(25,28,30,0.06)] flex flex-col items-center justify-center p-6 md:h-64 md:w-64">
-                    <span className="text-6xl font-headline font-bold text-primary">
-                      3
-                    </span>
-                    <span className="mt-1 text-sm font-medium text-on-surface-variant uppercase tracking-wider">
-                      Tokens Gratis
-                    </span>
-                    <span className="mt-1 text-xs text-on-surface-variant">
-                      se renuevan cada lunes
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={`${container} grid gap-10 pb-20 lg:grid-cols-[1fr_1.6fr]`}>
+          <h2 className="font-headline text-3xl font-bold text-balance md:text-4xl">Preguntas frecuentes</h2>
+          <div className="space-y-3">
+            {faqs.map(([question, answer]) => (
+              <details key={question} className="group rounded-2xl bg-surface-container-lowest px-5">
+                <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3 font-semibold">
+                  {question}
+                  <span aria-hidden className="material-symbols-outlined text-primary transition-transform group-open:rotate-45">add</span>
+                </summary>
+                <p className="pb-5 leading-relaxed text-on-surface-variant">{answer}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="relative z-10 px-6 py-20 md:px-12 lg:px-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="font-headline text-3xl font-bold md:text-4xl">
-              ¿Listo para una mejor experiencia?
-            </h2>
-            <p className="mt-4 text-lg text-on-surface-variant">
-              Sumate a miles de pacientes que encontraron su santuario.
-            </p>
-            <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-              <Link
-                href="/signup"
-                className="primary-gradient text-on-primary px-10 py-4 rounded-2xl font-semibold shadow-xl shadow-primary/15 hover:scale-[1.02] active:scale-[0.98] transition-all text-base"
-              >
-                Empieza gratis
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-2xl border border-outline-variant px-10 py-4 font-semibold text-on-surface-variant hover:bg-surface-container-low hover:border-outline transition-all text-base"
-              >
-                Iniciar sesión
-              </Link>
+        <section className={`${container} pb-20`}>
+          <div className="brand-panel flex flex-col gap-8 rounded-3xl p-8 text-white md:flex-row md:items-center md:justify-between md:p-14">
+            <div>
+              <h2 className="font-headline text-3xl font-bold md:text-4xl">3 tokens gratis cada semana</h2>
+              <p className="mt-3 max-w-md leading-relaxed">
+                Cada consulta usa 1. Los que no uses se acumulan, sin cargos ocultos.
+              </p>
             </div>
+            <Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-white px-7 font-semibold text-[#005c80] transition-transform hover:-translate-y-0.5 active:translate-y-0">
+              Crear cuenta gratis
+            </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-outline-variant/40 px-6 py-16 md:px-12 lg:px-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 md:grid-cols-4">
-            <div className="md:col-span-1">
-              <Link href="/" className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-xl">
-                  medical_services
-                </span>
-                <span className="text-lg font-bold text-primary font-headline tracking-tight">
-                  TuSalud
-                </span>
-              </Link>
-              <p className="mt-4 text-sm leading-relaxed text-on-surface-variant max-w-xs">
-                Tu santuario para una telemedicina segura y compasiva.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-label text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-                Plataforma
-              </h4>
-              <ul className="mt-5 space-y-3">
-                {platformLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-on-surface-variant hover:text-primary transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-label text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-                Soporte
-              </h4>
-              <ul className="mt-5 space-y-3">
-                {supportLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-on-surface-variant hover:text-primary transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-label text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-                Legal
-              </h4>
-              <ul className="mt-5 space-y-3">
-                {legalLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-on-surface-variant hover:text-primary transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="mt-14 border-t border-outline-variant/30 pt-8 text-center text-sm text-on-surface-variant">
-            &copy; {new Date().getFullYear()} TuSalud. Todos los
-            derechos reservados.
-          </div>
-        </div>
+      <footer className={`${container} border-t border-outline-variant/40 py-8 text-sm text-on-surface-variant`}>
+        &copy; {new Date().getFullYear()} TuSalud. Todos los derechos reservados.
       </footer>
     </div>
   )
