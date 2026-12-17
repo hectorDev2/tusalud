@@ -57,19 +57,15 @@ export function useSession() {
       if (!cancelled) setLoading(false)
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+    // Supabase mantiene un candado mientras ejecuta este callback: consultar aquí
+    // dentro lo bloquea para siempre, por eso la consulta se difiere.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(async () => {
         if (cancelled) return
-        if (session) {
-          const u = await fetchProfile(session)
-          if (!cancelled) {
-            setUser(u)
-          }
-        } else {
-          setUser(null)
-        }
-      }
-    )
+        const u = session ? await fetchProfile(session) : null
+        if (!cancelled) setUser(u)
+      }, 0)
+    })
 
     return () => {
       cancelled = true
@@ -86,18 +82,7 @@ export function useSession() {
     setUser(null)
   }, [])
 
-  const saveUser = useCallback(async () => {
-    const supabase = createBrowserSupabase()
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) {
-      setUser(null)
-      return
-    }
-
-    setUser(await fetchProfile(session))
-  }, [])
-
-  return { user, loading, logout, saveUser }
+  return { user, loading, logout }
 }
 
 export function useRedirectIfAuthenticated() {
@@ -107,6 +92,8 @@ export function useRedirectIfAuthenticated() {
   useEffect(() => {
     if (loading) return
     if (!user) return
+    // con el enlace de demostración se puede cambiar de perfil sin cerrar sesión
+    if (window.location.hash.startsWith("#demo=")) return
 
     const dest =
       user.role === "doctor" ? "/doctor"

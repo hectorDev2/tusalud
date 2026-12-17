@@ -1,31 +1,44 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { TopAppBar } from "@/components/top-app-bar"
-import { useSession, useRedirectIfAuthenticated } from "@/lib/use-session"
+import { useRedirectIfAuthenticated } from "@/lib/use-session"
 import { useToast } from "@/components/toast"
 import { GoogleAuthButton } from "@/components/google-auth-button"
 
-// Accesos de prueba: solo en desarrollo, nunca en el build de producción.
-const DEMO_PROFILES = process.env.NODE_ENV !== "development" ? [] : [
-  { label: "Paciente", icon: "person", email: "patient@test.com", password: "123", color: "bg-tertiary-fixed/30 text-tertiary hover:bg-tertiary-fixed/50" },
-  { label: "Médico", icon: "stethoscope", email: "doctor@test.com", password: "123", color: "bg-primary-fixed/30 text-primary hover:bg-primary-fixed/50" },
-  { label: "Admin", icon: "admin_panel_settings", email: "admin@admin.com", password: "admin", color: "bg-secondary-container text-secondary hover:bg-secondary-container/70" },
+// Accesos de demostración: solo aparecen con el enlace /login#demo=CLAVE (el fragmento no viaja al servidor).
+const DEMO_PROFILES = [
+  { role: "patient", label: "Paciente", icon: "person", color: "bg-tertiary-fixed/30 text-tertiary hover:bg-tertiary-fixed/50" },
+  { role: "doctor", label: "Médico", icon: "stethoscope", color: "bg-primary-fixed/30 text-primary hover:bg-primary-fixed/50" },
+  { role: "admin", label: "Admin", icon: "admin_panel_settings", color: "bg-secondary-container text-secondary hover:bg-secondary-container/70" },
 ]
+
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange)
+  return () => window.removeEventListener("hashchange", onChange)
+}
 
 export default function LoginPage() {
   useRedirectIfAuthenticated()
-  const { saveUser } = useSession()
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const { toast } = useToast()
+  const demoCode = useSyncExternalStore(
+    subscribeHash,
+    () => new URLSearchParams(window.location.hash.slice(1)).get("demo"),
+    () => null,
+  )
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    signIn({ email, password })
+  }
+
+  async function signIn(credentials: Record<string, string>) {
     setLoading(true)
     setError("")
 
@@ -33,14 +46,11 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(credentials),
       })
       const json = await res.json()
       if (!json.ok) throw new Error(json.error || "Error al iniciar sesión")
 
-      // Refresh the client state from the Supabase session, never from the
-      // response body or localStorage.
-      await saveUser()
 
       // Force a full page reload to bypass Next.js router
       window.location.replace("/" + json.data.user.role)
@@ -83,7 +93,7 @@ export default function LoginPage() {
             </div>
 
             {/* Demo profiles */}
-            {DEMO_PROFILES.length > 0 && <div className="mt-6">
+            {demoCode && <div className="mt-6">
               <p className="mb-2 text-center text-xs font-medium uppercase tracking-widest text-on-surface-variant">
                 Acceso rápido — demo
               </p>
@@ -92,10 +102,8 @@ export default function LoginPage() {
                   <button
                     key={p.label}
                     type="button"
-                    onClick={() => {
-                      setEmail(p.email)
-                      setPassword(p.password)
-                    }}
+                    disabled={loading}
+                    onClick={() => signIn({ demo: p.role, code: demoCode })}
                     className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-semibold transition-colors ${p.color}`}
                   >
                     <span aria-hidden className="material-symbols-outlined text-xl">{p.icon}</span>

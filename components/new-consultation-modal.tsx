@@ -6,7 +6,7 @@ import { useToast } from "@/components/toast"
 import { useDialog } from "@/lib/use-dialog"
 
 const specialties = [
-  { id: "general", label: "Médica General", icon: "stethoscope" },
+  { id: "general", label: "Medicina General", icon: "stethoscope" },
   { id: "dermatology", label: "Dermatología", icon: "dermatology" },
   { id: "cardiology", label: "Cardiología", icon: "monitor_heart" },
   { id: "neurology", label: "Neurología", icon: "psychology" },

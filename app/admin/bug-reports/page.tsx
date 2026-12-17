@@ -52,7 +52,7 @@ const priorityClasses: Record<ReportPriority, string> = {
 }
 
 function displayDate(value: string) {
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
+  return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
 }
 
 export default function BugReportsPage() {

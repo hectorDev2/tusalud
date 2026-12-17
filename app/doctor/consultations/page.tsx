@@ -30,7 +30,7 @@ function formatConsultationTime(consultation: Consultation) {
   if (consultation.time) return consultation.time
   if (!consultation.created_at) return "Sin fecha"
 
-  return new Intl.DateTimeFormat("es-AR", {
+  return new Intl.DateTimeFormat("es-PE", {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(consultation.created_at))

@@ -291,7 +291,7 @@ export default function ConsultationPage({
                         >
                           <p className="text-sm">{msg.content}</p>
                           <p className={`text-xs mt-1 ${isMe ? "text-white/60" : "text-on-surface-variant"}`}>
-                            {new Date(msg.created_at).toLocaleTimeString("es-AR", {
+                            {new Date(msg.created_at).toLocaleTimeString("es-PE", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}

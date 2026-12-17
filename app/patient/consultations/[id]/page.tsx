@@ -65,7 +65,7 @@ export default function PatientConsultationPage({
                 <span className={`w-2.5 h-2.5 rounded-full ${isClosed ? "bg-outline" : messages.length > 0 ? "bg-tertiary animate-pulse" : "bg-outline"}`} />
                 <div>
                   <span className="text-sm font-semibold text-on-surface">
-                    {doctorName ? `Dr./Dra. ${doctorName}` : "Consulta"}
+                    {doctorName ? `Dr(a). ${doctorName.replace(/^dra?\.?\s+/i, "")}` : "Consulta"}
                   </span>
                   <p className="text-xs text-on-surface-variant">
                     {loading ? "Cargando..." : isClosed ? "Consulta cerrada" : `${messages.length} mensajes`}
@@ -108,7 +108,7 @@ export default function PatientConsultationPage({
                     chat
                   </span>
                   <p className="mt-2 text-sm text-on-surface-variant">
-                    Todavía no hay mensajes. Contale al doctor qué te trae hoy.
+                    Todavía no hay mensajes. Cuéntale al médico qué te trae hoy.
                   </p>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default function PatientConsultationPage({
                     >
                       <p className="text-sm">{msg.content}</p>
                       <p className={`text-xs mt-1 ${isMe ? "text-white/60" : "text-on-surface-variant"}`}>
-                        {new Date(msg.created_at).toLocaleTimeString("es-AR", {
+                        {new Date(msg.created_at).toLocaleTimeString("es-PE", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}

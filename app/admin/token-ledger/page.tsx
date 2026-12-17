@@ -58,7 +58,7 @@ function isInFilter(date: string | null, filter: Filter): boolean {
 function displayDate(transaction: TokenTransaction): string {
   if (transaction.date) return transaction.date
   if (!transaction.created_at) return "Sin fecha"
-  return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(new Date(transaction.created_at))
+  return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium" }).format(new Date(transaction.created_at))
 }
 
 export default function TokenLedger() {

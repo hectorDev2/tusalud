@@ -28,7 +28,7 @@ function formatLastConsultation(value: string | null): string {
   if (!value) return "Sin registro"
   const timestamp = Date.parse(value)
   return !Number.isNaN(timestamp) && value.includes("T")
-    ? new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(timestamp)
+    ? new Intl.DateTimeFormat("es-PE", { dateStyle: "medium" }).format(timestamp)
     : value
 }
 

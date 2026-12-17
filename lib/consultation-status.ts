@@ -45,12 +45,12 @@ export function formatConsultationDate(iso: string | null | undefined): string {
   if (!iso) return ""
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ""
-  return date.toLocaleDateString("es-AR", { day: "2-digit", month: "short" })
+  return date.toLocaleDateString("es-PE", { day: "2-digit", month: "short" })
 }
 
 export function formatConsultationTime(iso: string | null | undefined): string {
   if (!iso) return ""
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ""
-  return date.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+  return date.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })
 }

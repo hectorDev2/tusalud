@@ -301,7 +301,7 @@ function createStore() {
         type: "Consulta General",
         status: "pending",
         date: "Hoy",
-        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
+        time: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }),
         reason: data.reason || "",
         severity: data.severity || "low",
       }

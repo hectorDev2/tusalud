@@ -1,10 +1,22 @@
+import { createHash, timingSafeEqual } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { ok, err, type AuthResponse } from "@/lib/api-types"
 import { createRouteClientWithResponse, getServiceClient } from "@/lib/supabase"
 
+// Acceso de demostración: las credenciales viven solo en el servidor y se piden con una clave larga.
+function demoCredentials(role: unknown, code: unknown) {
+  const secret = process.env.DEMO_ACCESS_CODE ?? ""
+  if (secret.length < 24 || typeof code !== "string") return {}
+  if (role !== "patient" && role !== "doctor" && role !== "admin") return {}
+  const hash = (value: string) => createHash("sha256").update(value).digest()
+  if (!timingSafeEqual(hash(code), hash(secret))) return {}
+  const prefix = `DEMO_${role.toUpperCase()}`
+  return { email: process.env[`${prefix}_EMAIL`], password: process.env[`${prefix}_PASSWORD`] }
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}))
-  const { email, password } = body
+  const { email, password } = body?.demo ? demoCredentials(body.demo, body.code) : body
 
   if (!email || !password) {
     return NextResponse.json(err("Email y contraseña son requeridos"), { status: 400 })

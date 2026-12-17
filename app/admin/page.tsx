@@ -17,7 +17,7 @@ interface Stats {
 }
 
 function formatNumber(n: number): string {
-  return n.toLocaleString("es-AR")
+  return n.toLocaleString("es-PE")
 }
 
 const defaultStats: Stats = {

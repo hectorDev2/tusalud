@@ -95,7 +95,7 @@ export default function TokenLedger() {
                       <p className={`font-headline text-lg font-bold ${amountClass}`}>
                         {amountSign}{tx.amount}
                       </p>
-                      <p className="font-body text-xs text-on-surface-variant">{new Date(tx.created_at).toLocaleDateString("es-AR", { day: "2-digit", month: "short" })}</p>
+                      <p className="font-body text-xs text-on-surface-variant">{new Date(tx.created_at).toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}</p>
                     </div>
                   </div>
                 )
